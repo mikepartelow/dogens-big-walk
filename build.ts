@@ -1,7 +1,7 @@
 // Builds the browser version into one self-contained HTML file that opens
 // straight from disk: no server and no package installation.
 //
-//   node build.ts      writes dist/dogens-big-walk.html
+//   node build.ts      writes dist/dogens-big-walk.html, and dist/site/ for the web
 //
 // Node removes the TypeScript type annotations from each module. An import
 // map then lets the modules and content files find each other inside the
@@ -9,7 +9,7 @@
 // as the terminal. `npm run build` regenerates the content JSON from
 // content/*.yaml first.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { readVersion } from './version.ts';
 
@@ -51,6 +51,15 @@ const version = readVersion();
 const page = readFileSync('web/index.html', 'utf8').replace('<!-- game modules -->', scripts)
   .replace('name="version" content="unknown"', `name="version" content="${version}"`)
   .replace('name="build" content="unknown"', `name="build" content="${build}"`);
-mkdirSync('dist', { recursive: true });
-writeFileSync('dist/dogens-big-walk.html', page);
-console.log(`Wrote dist/dogens-big-walk.html, version ${version}`);
+mkdirSync('dist/site', { recursive: true });
+
+// The page on the web has its icon in a file next to it, because Safari doesn't
+// show one that's inside the page: https://bugs.webkit.org/show_bug.cgi?id=236616
+writeFileSync('dist/site/index.html', page);
+copyFileSync('web/favicon.ico', 'dist/site/favicon.ico');
+copyFileSync('screenshot.png', 'dist/site/screenshot.png');
+
+// The page that opens from disk is one file, so its icon goes inside.
+const icon = `data:image/x-icon;base64,${readFileSync('web/favicon.ico').toString('base64')}`;
+writeFileSync('dist/dogens-big-walk.html', page.replace('href="favicon.ico"', `href="${icon}"`));
+console.log(`Wrote dist/dogens-big-walk.html and dist/site/, version ${version}`);
