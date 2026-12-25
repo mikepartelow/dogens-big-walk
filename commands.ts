@@ -123,8 +123,11 @@ export function describeRoom(game: Game): Output {
   if (scene.id === 'entryway' || scene.id === 'porch') {
     door.push(scene.frontDoorOpen ? objectContent.home.openDoor : objectContent.home.closedDoor);
   }
+  // On the porch each thing gets its own line, because five quests' worth of
+  // presents is hard to read run together.
+  const lying = scene.looseItems.map(item => item.description);
   const groups = [
-    scene.looseItems.map(item => item.description),
+    scene.id === 'porch' && lying.length ? [lying.join('\n')] : lying,
     [...(scene.dogenLine ? [scene.dogenLine] : []), ...scene.poopLines],
     door,
     scene.parkedCars,
@@ -133,7 +136,7 @@ export function describeRoom(game: Game): Output {
   return {
     kind: 'room',
     name: scene.name,
-    lines: [scene.description, ...groups.flat()],
+    lines: [scene.description, ...groups.flat().flatMap(line => line.split('\n'))],
     paragraphs: [...scene.paragraphs, ...groups.map(group => group.join(' '))],
   };
 }
@@ -145,7 +148,8 @@ export function describeRoom(game: Game): Output {
 export function fitParagraphs(paragraphs: string[], fits: (paragraphs: string[]) => boolean): string[] {
   let fitted = paragraphs;
   while (fitted.length > 1 && !fits(fitted)) {
-    fitted = [`${fitted[0]} ${fitted[1]}`, ...fitted.slice(2)];
+    // A list keeps its lines, so what's before it stays off the first one.
+    fitted = [fitted[0] + (fitted[1].includes('\n') ? '\n' : ' ') + fitted[1], ...fitted.slice(2)];
   }
   return fitted;
 }

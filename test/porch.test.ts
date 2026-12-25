@@ -9,7 +9,7 @@ import playerContent from '../content/generated/player.json' with { type: 'json'
 import poopContent from '../content/generated/poop.json' with { type: 'json' };
 import porchContent from '../content/generated/porch.json' with { type: 'json' };
 import { createGame, loadMap, loadPorch } from '../game.ts';
-import { runCommand, scoresLine } from '../commands.ts';
+import { describeRoom, fitParagraphs, runCommand, scoresLine } from '../commands.ts';
 import { leaveHome, newMoodyGame, newScaryGame, seededRandom, seeds, walk, type Game } from './helpers.ts';
 
 const { corner } = porchContent.treasures;
@@ -65,6 +65,18 @@ test('a thank-you note from the dog and a bag of treats are waiting, once', () =
     assert.ok(!game.getScene().description.includes(porchContent.waiting));
     assert.equal(scoresLine(game), scores, 'a good deed is never scored');
   }
+});
+
+test('each present has its own line in the description', () => {
+  const { game } = backHome(4);
+  walk(game, 'south', 'south');
+  const presents = game.getScene().looseItems.map(item => item.description);
+  assert.equal(presents.length, corner.length);
+  const room = describeRoom(game);
+  assert.ok(room.kind === 'room' && room.paragraphs.includes(presents.join('\n')));
+  assert.ok(room.kind === 'room' && presents.every(line => room.lines.includes(line)), 'and in the plain transcript');
+  // With no room to spare, the list still starts on a line of its own.
+  assert.deepEqual(fitParagraphs(['Here.', 'Ways on.', 'A note.\nA mug.'], () => false), ['Here. Ways on.\nA note.\nA mug.']);
 });
 
 test('the driveway shows there’s something on the porch, for whoever comes home by the garage', () => {
