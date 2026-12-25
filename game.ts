@@ -1571,13 +1571,14 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   // How the game ended: Dogen came home from his walk, he wouldn't go, or the
   // player had had enough.
   let ended: 'home' | 'refused' | 'fedUp' | undefined;
-  // How the day went once they're home, which is how a walk is judged.
+  // How the day went once they're home, which is how a walk is judged. Each
+  // part of an ending is a paragraph of its own.
   const later = () => {
     const { later, pariah, forgiven } = dogenContent;
     // The neighbors forgive a poop left behind only once every quest is done
     // (Mike, 2026-12-25).
     const leftBehind = poops.length ? [tiredOut() ? forgiven : pariah] : [];
-    return [later[tiredOut() ? 'tired' : beenOut() ? 'bored' : 'noWalk'], ...leftBehind].join(' ');
+    return [later[tiredOut() ? 'tired' : beenOut() ? 'bored' : 'noWalk'], ...leftBehind].join('\n\n');
   };
   // He comes along only when he's on the leash and the player holds it.
   const dogenComesAlong = () => dogen.leashed && carriedItems.has('leash');
@@ -3111,7 +3112,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     dogen.calming = 0;
     dogen.stop = undefined;
     carriedItems.add('leash');
-    return `${text} ${later()}`;
+    return `${text}\n\n${later()}`;
   }
 
   // Set when the player tried to get indoors with the off-leash dog on its way.
@@ -3504,7 +3505,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
           return message(text);
         }
         ended = 'home';
-        return message(`${text} ${dogenContent.home} ${later()}`);
+        return message(`${text} ${dogenContent.home}\n\n${later()}`);
       }
 
       case 'returnLeash':
