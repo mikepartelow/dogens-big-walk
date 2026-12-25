@@ -10,7 +10,7 @@ These are the name Dogen’s Big Walk, the characters, the places and the maps,
 and every word the player reads, wherever it appears. They are:
 
   - everything in content/
-  - the *.svg maps and screenshot.png
+  - the *.svg maps, screenshot.png and the picture of Dogen in web/favicon.ico
   - the documents (*.md)
   - the game's words where they appear in the code, the tests or a built copy
     of the game
@@ -22,7 +22,7 @@ from its story and text, as your own or anyone else's.
 2. THE CODE: MIT LICENSE
 
 This covers everything else: the *.ts files, web/, and the build and project
-files, apart from the game's words in them.
+files, apart from the game's words and the picture of Dogen in them.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
