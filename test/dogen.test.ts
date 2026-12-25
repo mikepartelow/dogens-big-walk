@@ -133,7 +133,7 @@ test('coming home, closing the door and taking the leash off ends the game', () 
     run(game, 'leash dogen', 'open door', 'n', 'n', 'n', 's', 's', 's', 'close door');
     assert.equal(game.getScene().ended, undefined);
     const turn = runCommand(game, line);
-    assert.deepEqual([turn.replies, turn.over], [[`${reply} ${home} ${later.bored}`, over], true]);
+    assert.deepEqual([turn.replies, turn.over], [[`${reply} ${home}\n\n${later.bored}`, over], true]);
     assert.deepEqual(turn.output.at(-1), { kind: 'text', text: over });
     assert.equal(game.getScene().ended, 'home');
     assert.equal(game.getScene().dogenLine, undefined, 'he ran inside');

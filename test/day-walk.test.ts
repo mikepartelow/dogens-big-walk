@@ -33,14 +33,14 @@ test('doing all five quests tires Dogen out, and the ones before the fog don’t
     bringEgg(game);
     assert.equal(run(game, 'x dogen')[0], dogenContent.detail.leashed);
     if (seed === 1) {
-      assert.ok(goHome().endsWith(`${home} ${later.bored}`));
+      assert.ok(goHome().endsWith(`${home}\n\n${later.bored}`));
       continue;
     }
     intoFog(game);
     followHome(game);
     assert.equal(run(game, 'x dogen')[0], dogenContent.detail.tired);
     assert.doesNotMatch(helpText(game), /tire/);
-    assert.ok(goHome().endsWith(`${home} ${later.tired}`));
+    assert.ok(goHome().endsWith(`${home}\n\n${later.tired}`));
   }
 });
 
@@ -53,7 +53,7 @@ test('however far you walk, it’s the quests that count', () => {
   }
   goTo(game, 'entryway');
   run(game, 'wait', 'wait', 'wait');
-  assert.ok(run(game, 'close door', 'unleash dogen')[0].endsWith(`${home} ${later.bored}`));
+  assert.ok(run(game, 'close door', 'unleash dogen')[0].endsWith(`${home}\n\n${later.bored}`));
 });
 
 // A husky who comes up to the player on the street, so Dogen freaks out.
@@ -85,7 +85,7 @@ test('the fourth time Dogen is upset, the player has had enough and the game is 
   assert.ok(felt[0].includes(`Dogen freaks out. ${feelings[1]}`), felt[0]);
   assert.ok(felt[1].includes(`Dogen freaks out. ${feelings[5]}`), felt[1]);
   assert.ok(felt[2].includes(`Dogen freaks out. ${feelings[7]}`), felt[2]);
-  assert.ok(replies[0].endsWith(`Dogen freaks out. ${enough.out} ${later.bored}`), replies[0]);
+  assert.ok(replies[0].endsWith(`Dogen freaks out. ${enough.out}\n\n${later.bored}`), replies[0]);
   assert.equal(replies.at(-1), over);
   const { ended, id, player } = game.getScene();
   assert.deepEqual([ended, id, player.mood], ['fedUp', 'entryway', playerContent.limit]);
@@ -102,7 +102,7 @@ test('enough animals at the front door will do it too, without leaving home', ()
     }
     if (game.getScene().ended === 'fedUp') {
       fedUp++;
-      assert.ok(replies[0].endsWith(`${enough.home} ${later.noWalk}`), replies[0]);
+      assert.ok(replies[0].endsWith(`${enough.home}\n\n${later.noWalk}`), replies[0]);
     }
   }
   assert.ok(fedUp > 0);

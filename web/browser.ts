@@ -2,7 +2,7 @@
 // typed line through the same command handling as the terminal. As in the
 // terminal, the title bar, the room's description and the map stay in view at the top,
 // and commands and replies scroll below.
-import { ABOUT_GO_BACK, describeRoom, fitParagraphs, GAME_TITLE, readScroll, runCommand, scoresLine, takeableLine, type Turn } from './commands.ts';
+import { ABOUT_GO_BACK, describeRoom, endingParagraphs, fitParagraphs, GAME_TITLE, readScroll, runCommand, scoresLine, takeableLine, type Turn } from './commands.ts';
 import { newWalk, parseWalk, replay, type SavedWalk } from './saved-walk.ts';
 import { MAP_COLUMNS, MAP_REACH, MAP_ROWS, renderMap } from './minimap.ts';
 
@@ -148,7 +148,11 @@ function showTurn(line: string, turn: Turn) {
   history.push(line);
   historyIndex = history.length;
   const command = append('command', `> ${line}`);
-  turn.replies.forEach(reply => append('reply', reply));
+  if (turn.over) {
+    endingParagraphs(turn.replies).forEach(paragraph => append('ending', paragraph));
+  } else {
+    turn.replies.forEach(reply => append('reply', reply));
+  }
   return command;
 }
 

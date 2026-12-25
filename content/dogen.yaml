@@ -63,7 +63,7 @@
 # forgiven     instead of that once every quest is done: the neighbors who left
 #              the presents have picked it up, and make sure the player knows
 #              (Mike, 2026-12-25). It has to read well for one poop or several,
-#              and be short enough that the ending and About fit 80 by 24.
+#              and be short enough that the whole ending shows at once at 80 by 24.
 # over         the last line of every game.
 # moods        the title bar's word for each mood, from 0, the calmest, to 10 (Mike,
 #              2026-12-25). Keep them to 12 letters, so the title bar fits

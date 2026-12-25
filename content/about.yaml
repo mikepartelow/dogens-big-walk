@@ -3,8 +3,9 @@
 # `npm run build` (or `npm run content`) to regenerate
 # content/generated/about.json, which the game reads.
 #
-# It's read after every ending, so keep it short: with an ending above it, it has
-# to fit a standard 80 by 24 terminal (test/about.test.ts checks). A player can
+# It's read after every ending, so keep it short: with an ending above it, a
+# standard 80 by 24 terminal has to show it all with one press of Enter
+# (test/about.test.ts checks). A player can
 # also read it before their first step, so it never says there are quests, what
 # tires Dogen out, or what the fog is for.
 #

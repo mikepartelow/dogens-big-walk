@@ -6,7 +6,7 @@
 // parsing lives in commands.ts so the browser plays the same.
 import { createInterface } from 'node:readline';
 import { createGame } from './game.ts';
-import { ABOUT_GO_BACK, describeRoom, GAME_TITLE, isQuit, readScroll, runCommand, scoresLine, takeableLine, type Output } from './commands.ts';
+import { ABOUT_GO_BACK, describeRoom, endingParagraphs, GAME_TITLE, isQuit, readScroll, runCommand, scoresLine, takeableLine, type Output } from './commands.ts';
 import { MAP_REACH, renderMap } from './minimap.ts';
 import { layout, readingPage, type Screen } from './terminal-screen.ts';
 import { readVersion } from './version.ts';
@@ -162,7 +162,9 @@ function playOnScreen(): Promise<void> {
       over = turn.over;
       if (turn.about) {
         const last = over ? 'Press Enter for a new walk, or type quit.' : ABOUT_GO_BACK;
-        reading = [...said, ...[...turn.about, last].flatMap(text => ['', text])];
+        const [command, ...replies] = said;
+        const ending = over ? endingParagraphs(replies) : replies;
+        reading = [command, ...[...ending, ...turn.about, last].flatMap(text => ['', text])];
         scroll = 0;
       }
       log.splice(0, Math.max(0, log.length - 500));

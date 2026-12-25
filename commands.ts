@@ -157,6 +157,12 @@ export function takeableLine(game: Game): string | undefined {
   return names.length ? `You can take: ${new Intl.ListFormat('en').format(names)}.` : undefined;
 }
 
+// What the player reads when the walk ends, one paragraph per entry. Both
+// interfaces put space between them.
+export function endingParagraphs(replies: string[]): string[] {
+  return replies.flatMap(reply => reply.split('\n\n'));
+}
+
 function text(value: string): Output {
   return { kind: 'text', text: value };
 }

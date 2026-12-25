@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { ABOUT_GO_BACK, GAME_TITLE, runCommand, scoresLine } from '../commands.ts';
+import { ABOUT_GO_BACK, endingParagraphs, GAME_TITLE, runCommand, scoresLine } from '../commands.ts';
 import { readingPage } from '../terminal-screen.ts';
 import aboutContent from '../content/generated/about.json' with { type: 'json' };
 import dogenContent from '../content/generated/dogen.json' with { type: 'json' };
@@ -65,19 +65,26 @@ function pageFor(text: string[], from: number, columns: number, rows: number) {
 }
 const spaced = (texts: string[]) => texts.flatMap(text => ['', text]);
 
-test('an ending and about fit a standard terminal together', () => {
+test('an ending is read in paragraphs, all of it at once in a standard terminal, with about right after', () => {
   const { turns } = endWalk();
-  const text = ['> unleash dogen', ...turns.at(-1)!.replies, ...spaced([...paragraphs, 'Press Enter for a new walk, or type quit.'])];
-  const { lines, maxScroll } = pageFor(text, 0, 80, 24);
-  assert.equal(maxScroll, 0);
-  assert.equal(lines.length, 23);
-  assert.ok(lines.indexOf('Press Enter for a new walk, or type quit.') > lines.indexOf('The walk is over.'));
-  // The longer endings, with a poop left behind, fit too.
-  const { later, pariah, forgiven } = dogenContent;
-  for (const longer of [`${later.tired} ${forgiven}`, `${later.bored} ${pariah}`]) {
-    assert.ok(text[1].endsWith(later.bored));
-    const fuller = [text[0], text[1].replace(later.bored, longer), ...text.slice(2)];
-    assert.equal(pageFor(fuller, 0, 80, 24).maxScroll, 0, longer);
+  const { home, later, over, pariah, forgiven } = dogenContent;
+  const [ending] = turns.at(-1)!.replies;
+  assert.ok(ending.endsWith(`${home}\n\n${later.bored}`), ending);
+  for (const [day, ...leftBehind] of [[later.bored], [later.tired], [later.bored, pariah], [later.tired, forgiven]]) {
+    const replies = [[ending.replace(later.bored, day), ...leftBehind].join('\n\n'), over];
+    const parts = endingParagraphs(replies);
+    assert.deepEqual(parts.slice(1), [day, ...leftBehind, over]);
+    const text = ['> unleash dogen', ...spaced([...parts, ...paragraphs, 'Press Enter for a new walk, or type quit.'])];
+    const { lines, page } = pageFor(text, 0, 80, 24);
+    // A blank line on both sides of every part.
+    const shown = lines.join('\n').split('\n\n').map(part => part.replaceAll('\n', ' '));
+    for (const part of [...parts, paragraphs[0]]) {
+      assert.ok(shown.includes(part), part);
+    }
+    // Enter once shows the rest.
+    const rest = pageFor(text, page - 1, 80, 24);
+    assert.equal(rest.scroll, rest.maxScroll);
+    assert.ok(rest.lines.includes('Press Enter for a new walk, or type quit.'));
   }
 });
 
