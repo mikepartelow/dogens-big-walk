@@ -1,0 +1,62 @@
+{
+  "item": "egg",
+  "stealing": "The eggs in the coop aren’t yours. That would be stealing.",
+  "gift": "car key",
+  "name": "Walter",
+  "words": [
+    "neighbor",
+    "neighbour",
+    "man",
+    "baker",
+    "guy",
+    "man at 014",
+    "neighbor at 014",
+    "014",
+    "man in the kitchen",
+    "man in the window",
+    "homeowner",
+    "kitchen window",
+    "window"
+  ],
+  "here": {
+    "before": "The kitchen window at 014 is open, and there’s flour on the sill.",
+    "after": "The kitchen window at 014 is open. It smells like lemon cake."
+  },
+  "mutter": {
+    "here": "Through the open kitchen window at 014, a man complains, “{line}”",
+    "across": "Across the street, through the open kitchen window at 014, a man complains, “{line}”",
+    "nearby": "From the kitchen window at 014, just {way}, a man complains loudly, “{line}”"
+  },
+  "heardFrom": {
+    "figwood005": "east",
+    "figwood009": "west"
+  },
+  "lines": [
+    "Four eggs. It says four eggs. I have three.",
+    "One egg. One egg short.",
+    "You can’t make a lemon cake with three eggs. I’ve tried.",
+    "Who has an egg at this hour?",
+    "All I need is one more egg.",
+    "No egg, no cake.",
+    "I counted the eggs again. Still three."
+  ],
+  "examine": {
+    "before": "There’s a man in the kitchen, holding a mixing bowl and counting eggs. He gets to three each time.",
+    "after": "Walter is watching the oven. He raises one floury hand."
+  },
+  "closeCalls": [
+    "The egg jumps out of your hand. You catch it.",
+    "For a moment you’re holding the leash with one hand and nothing with the other. Then the egg comes down, and you’re holding that, too.",
+    "You check the egg. It’s fine. You check it again."
+  ],
+  "give": {
+    "egg": "You hold out the egg. The man looks at it, and then at Dogen, and then at the egg again. He takes it very carefully. “Walter,” he says. It’s his name. Then he goes in and comes back with a car key. “I found this in my hedge. I don’t know whose it is.” He gives it to you.",
+    "other": "You hold out the {item}. The man looks at it, and then at Dogen. “No,” he says. You keep it.",
+    "thanks": "“You keep that,” Walter says.",
+    "tooFar": "014 is across the street."
+  },
+  "knock": {
+    "before": "The door opens a crack. A man with flour on his nose looks at you, and then at Dogen. “I’m baking,” he says. The door closes.",
+    "after": "Walter comes to the door. “Forty minutes,” he says. “It has to cool.”"
+  }
+}

@@ -1,0 +1,93 @@
+# The player: their own mood, and when they've had enough. Edit this file, then
+# run `npm run play` or `npm run build` (or `npm run content`) to regenerate
+# content/generated/player.json, which the game reads. The rules are in game.ts.
+#
+# The player's mood goes from 0, the best, up to `limit`. At the limit they take
+# Dogen home and the game is over (Mike, 2026-12-24). What moves it is Mike's list
+# (2026-12-24): Dogen's freakouts and the angry neighbor make it worse, and cute
+# things Dogen does make it better. Other people and dogs don't change it. The
+# sizes are first guesses to playtest.
+#
+# changes   how much each thing adds to the player's mood, or takes off it.
+#   freakout   Dogen gets so upset that he needs calming
+#   revving    Bill revs the Ferrari, which upsets Dogen. This one never ends the
+#              walk: it's what a quest brings, and there's no avoiding it
+#   friendly   the off-leash dog upsets him. Nothing, because there's no avoiding it:
+#              even 1 made many more walks end early. It never ends the walk
+#   yelledAt   the neighbor who doesn't like dogs yells
+#   messyHand  a poo bag splits and there's no hand sanitizer
+#   stick      Dogen dances with a stick, because it's cute
+#   lizard     Dogen lunges at a lizard, which is cute too
+#   snake      the same for a snake (Mike, 2026-12-24)
+#   salamander the same for the one in the garage (Mike, 2026-12-25)
+#   box        Dogen sits in his box because the player told him to (Mike,
+#              2026-12-25)
+#   ballToss   the player gives Dogen the ball, and he tosses it in the air
+#   stickGift  the player gives Dogen a stick, and he dances with it
+#   petting    the player pets Dogen
+#   calming    the player calms Dogen on purpose while he's upset, with the
+#              ball, a stick or a treat (Mike, 2026-12-24). It works every time,
+#              since he's only upset for so long
+#   fogLifts   Dogen has led the player home, which clears both moods
+#   porchTreasure  the player finds what a quest left on the porch, the first
+#              time for each quest (Mike, 2026-12-24)
+# times     how many times in a game the ones the player can do whenever they
+#           like can help. Twice for petting is Mike's (2026-12-24). A time when
+#           there was nothing to cheer up from doesn't count.
+# rubsOff   from this mood up, the player's mood rubs off on Dogen: his gets
+#           one point worse, and doesn't settle below 1 until theirs improves.
+# moods     the title bar's word for each mood, from 0, the calmest, to 10 (Mike,
+#           2026-12-25). Keep them to 10 letters, so the title bar fits
+# feelings  how the player feels from each mood up, starting at 0. The player
+#           reads it whenever their mood gets worse, and for `examine me`.
+# better    what they read when it gets better.
+# enough    the end of the walk: `out` anywhere but home, `home` in the entryway.
+
+limit: 10
+changes:
+  freakout: 3
+  revving: 1
+  friendly: 0
+  yelledAt: 2
+  messyHand: 2
+  stick: -3
+  lizard: -1
+  snake: -1
+  salamander: -1
+  box: -2
+  ballToss: -2
+  stickGift: -2
+  petting: -1
+  calming: -1
+  fogLifts: -10
+  porchTreasure: -2
+times:
+  box: 1
+  ballToss: 1
+  stickGift: 1
+  petting: 2
+rubsOff: 7
+
+moods:
+  - delighted
+  - chipper
+  - breezy
+  - fine
+  - “fine”
+  - sighing
+  - fidgety
+  - frazzled
+  - muttering
+  - last nerve
+  - going home
+
+feelings:
+  0: You’re in a good mood.
+  1: You’re a little less calm than you were.
+  5: You’re not enjoying this much.
+  7: You’ve had nearly enough.
+better: You feel better than you did.
+
+enough:
+  out: That’s it. You’ve had enough. You take Dogen home.
+  home: That’s it. You’ve had enough.

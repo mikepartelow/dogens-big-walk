@@ -1,0 +1,23 @@
+{
+  "name": "dogens-big-walk",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "description": "A comic text adventure about taking Dogen for a walk.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "content": "node build-content.ts",
+    "play": "node build-content.ts && node walk.ts",
+    "build": "node build-content.ts && node build.ts",
+    "zip": "mkdir -p dist && git archive --format=zip --prefix=dogens-big-walk/ -o dist/dogens-big-walk.zip HEAD",
+    "check": "tsc",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
+  }
+}

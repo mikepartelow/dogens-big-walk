@@ -1,0 +1,23 @@
+{
+  // Type check only. Node runs the .ts files directly by stripping types,
+  // so tsc never writes JavaScript.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": ["node"],
+    "noEmit": true,
+    "strict": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    // web/browser.ts imports './game.ts' because build.ts puts every module
+    // side by side in the page. rootDirs tells tsc to treat web/ and the
+    // repository root as one folder, matching the build.
+    "rootDirs": [".", "web"]
+  },
+  "include": ["*.ts", "web/*.ts", "test/*.ts"]
+}

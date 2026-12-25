@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="700" viewBox="0 0 880 700" role="img" aria-labelledby="title desc">
+  <title id="title">Dogen’s Big Walk — From the front door</title>
+  <desc id="desc">From the porch a walkway leads straight to Figwood Drive, without a sidewalk. A white Toyota Camry in the driveway on the right blocks direct access to the empty parking space, where the garbage can stands. The dotted route follows the walkway to the street, then enters the empty space from the street end. At the street the player can turn left or right. The entryway has doors to the porch and garage.</desc>
+  <defs>
+    <path id="parking-route" d="M261 479V198Q261 190 269 190H678Q686 190 686 198V311"/>
+    <pattern id="porch-boards" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#ead8b5"/>
+      <path d="M0 12H12" stroke="#d7c09a" stroke-width="2"/>
+    </pattern>
+    <style>
+      text { font-family: Helvetica, Arial, sans-serif; fill: #203934; }
+      .label { font-size: 21px; font-weight: 600; }
+      .small { font-size: 15px; }
+      .note { fill: #52665d; font-size: 15px; }
+      .wall { fill: none; stroke: #345148; stroke-width: 4; stroke-linecap: square; }
+      .door { fill: none; stroke: #99663c; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="880" height="700" fill="#f8f5ed"/>
+  <text x="48" y="40" font-size="15" letter-spacing="2">DOGEN’S BIG WALK</text>
+  <text x="46" y="93" style="font-family:Georgia,serif;font-size:44px">From the front door</text>
+  <text x="832" y="89" text-anchor="end" class="note">Schematic · not to scale</text>
+
+  <!-- Street at the top keeps the player's right on the reader's right. -->
+  <path d="M48 122H832V205H48Z" fill="#435458"/>
+  <g fill="none" stroke="#fffdf5" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M125 164H76L84 156 M76 164L84 172"/>
+    <path d="M755 164H804L796 156 M804 164L796 172"/>
+  </g>
+  <g class="small" style="fill:#fffdf5">
+    <text x="137" y="169" style="fill:inherit">Left</text>
+    <text x="742" y="169" text-anchor="end" style="fill:inherit">Right</text>
+  </g>
+  <text data-rooms="street" x="440" y="172" text-anchor="middle" class="label" style="fill:#fffdf5">Figwood Drive</text>
+
+  <!-- The street is the access point for the empty space. -->
+  <path d="M248 205H405V470H248Z" fill="#ebe3d0"/>
+  <path d="M405 205H786V470H405Z" fill="#d2d8d1"/>
+  <text x="65" y="239" class="note">No sidewalk</text>
+  <path d="M164 234L244 206" fill="none" stroke="#74877b" stroke-width="1.5"/>
+  <text data-rooms="walkway" x="326" y="346" text-anchor="middle" class="label">Walkway</text>
+  <text data-rooms="drivewayMouth" x="595" y="243" text-anchor="middle" class="label">Driveway</text>
+
+  <g transform="translate(501 330)" stroke="#465654" stroke-linejoin="round">
+    <rect x="-32" y="-39" width="64" height="13" rx="4" fill="#53605d"/>
+    <rect x="-32" y="27" width="64" height="13" rx="4" fill="#53605d"/>
+    <rect x="-29" y="-65" width="58" height="130" rx="19" fill="#fffef9" stroke-width="2.5"/>
+    <path d="M-22 -33Q0 -40 22 -33L18 -16Q0 -21 -18 -16Z M-18 20Q0 24 18 20L21 36Q0 42 -21 36Z" fill="#9cafa9"/>
+    <path d="M-21 -12V15 M21 -12V15" fill="none"/>
+  </g>
+  <text x="501" y="425" text-anchor="middle" class="small">White Toyota Camry</text>
+  <text data-rooms="parkingSpace" x="686" y="345" text-anchor="middle" class="note">Empty space</text>
+  <text x="686" y="368" text-anchor="middle" class="small">Garbage can</text>
+
+  <rect x="180" y="470" width="225" height="73" fill="url(#porch-boards)"/>
+  <text data-rooms="porch" x="203" y="512" class="label">Front porch</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#parking-route" stroke="#f8f5ed" stroke-width="6"/>
+    <use href="#parking-route" stroke="#166b60" stroke-width="3" stroke-dasharray="3 6"/>
+    <path d="M679 305L686 313L693 305" stroke="#166b60" stroke-width="3"/>
+  </g>
+
+  <!-- Gaps in the room outlines mark the two confirmed pedestrian doors. -->
+  <rect x="180" y="543" width="225" height="91" fill="#f0e7ce"/>
+  <rect x="405" y="470" width="381" height="164" fill="#e2e8df"/>
+  <path class="wall" d="M300 543H180V634H786V470H405V565 M405 543H332 M405 601V634"/>
+  <path class="door" d="M300 543V575 M332 543A32 32 0 0 1 300 575 M405 601H441 M405 565A36 36 0 0 1 441 601"/>
+  <text data-rooms="entryway" x="210" y="612" class="label">Entryway</text>
+  <text data-rooms="garage" x="598" y="553" text-anchor="middle" class="label">Garage</text>
+  <path d="M48 655H832" stroke="#ccd1c4"/>
+  <text x="48" y="681" class="note">Dotted route to the empty space · The Camry blocks direct access from the walkway.</text>
+</svg>

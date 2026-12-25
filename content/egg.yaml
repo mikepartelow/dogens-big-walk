@@ -1,0 +1,69 @@
+# The neighbor at 014 Figwood Drive, who is baking and one egg short. Edit this
+# file, then run `npm run play` or `npm run build` (or `npm run content`) to
+# regenerate content/generated/egg.json, which the game reads. The rules are in
+# game.ts.
+#
+# Mike, 2026-12-24: once the chickens are back in, there's a warm egg lying
+# outside the coop. The ones inside can't be taken: that would be stealing. It never
+# breaks: when Dogen freaks out on the way, it's only a close call. The neighbor is the one who doesn't like dogs (dislikesDogs in
+# poop.yaml says where he lives). Give him an egg and he says his name, never
+# yells again, and hands over a car key he found in his hedge. Nobody ever
+# explains why he didn't like dogs.
+#
+# item        the portable thing he needs, and `gift` what he gives for it.
+# stealing    trying to take one out of the coop.
+# name        what he's called once the player knows. To swap it, change it here.
+# words       what the player can call him before and after that.
+# here        in the description outside: `before` and `after` he has his egg.
+# mutter      his complaining, in the replies each time the player walks
+#             somewhere near his house, until he has his egg (Mike, 2026-12-25).
+#             {line} is the next of `lines`, and each of those says “egg”.
+#   here      from his side of the street
+#   across    from the other side
+#   nearby    from the places in `heardFrom`. {way} is the way to his house
+# heardFrom   the other places he can be heard, and which way his house is.
+# examine     `look at` him or his window, before and after.
+# closeCalls  after Dogen freaks out with the egg along, one each time, in turn.
+# give        the replies to giving him something.
+#   egg       the egg
+#   other     anything else. {item} is its name
+#   thanks    anything else, once he has his egg
+#   tooFar    from across the street
+# knock       knocking without the egg, before and after he has it.
+
+item: egg
+stealing: The eggs in the coop aren’t yours. That would be stealing.
+gift: car key
+name: Walter
+words: [ neighbor, neighbour, man, baker, guy, man at 014, neighbor at 014, '014', man in the kitchen, man in the window, homeowner, kitchen window, window ]
+here:
+  before: The kitchen window at 014 is open, and there’s flour on the sill.
+  after: The kitchen window at 014 is open. It smells like lemon cake.
+mutter:
+  here: Through the open kitchen window at 014, a man complains, “{line}”
+  across: Across the street, through the open kitchen window at 014, a man complains, “{line}”
+  nearby: From the kitchen window at 014, just {way}, a man complains loudly, “{line}”
+heardFrom: { figwood005: east, figwood009: west }
+lines:
+  - Four eggs. It says four eggs. I have three.
+  - One egg. One egg short.
+  - You can’t make a lemon cake with three eggs. I’ve tried.
+  - Who has an egg at this hour?
+  - All I need is one more egg.
+  - No egg, no cake.
+  - I counted the eggs again. Still three.
+examine:
+  before: There’s a man in the kitchen, holding a mixing bowl and counting eggs. He gets to three each time.
+  after: Walter is watching the oven. He raises one floury hand.
+closeCalls:
+  - The egg jumps out of your hand. You catch it.
+  - For a moment you’re holding the leash with one hand and nothing with the other. Then the egg comes down, and you’re holding that, too.
+  - You check the egg. It’s fine. You check it again.
+give:
+  egg: You hold out the egg. The man looks at it, and then at Dogen, and then at the egg again. He takes it very carefully. “Walter,” he says. It’s his name. Then he goes in and comes back with a car key. “I found this in my hedge. I don’t know whose it is.” He gives it to you.
+  other: You hold out the {item}. The man looks at it, and then at Dogen. “No,” he says. You keep it.
+  thanks: “You keep that,” Walter says.
+  tooFar: 014 is across the street.
+knock:
+  before: The door opens a crack. A man with flour on his nose looks at you, and then at Dogen. “I’m baking,” he says. The door closes.
+  after: Walter comes to the door. “Forty minutes,” he says. “It has to cool.”

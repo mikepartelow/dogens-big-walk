@@ -1,0 +1,582 @@
+{
+  "portable": {
+    "leash": {
+      "inventoryLabel": "one leash",
+      "visibleText": "A leash hangs on the hook by the door.",
+      "detail": "The leash hangs in a long loop, its brass clip just brushing the baseboard.",
+      "carriedDetail": "The woven handle fits around your wrist. The brass clip gives a little click under your thumb.",
+      "takeText": "You lift the leash off the hook."
+    },
+    "poo bag": {
+      "aliases": [
+        "bag",
+        "bags",
+        "poo bags",
+        "poop bag",
+        "poop bags",
+        "roll of poo bags",
+        "roll of bags",
+        "roll"
+      ],
+      "endless": true,
+      "inventoryLabel": "a poo bag",
+      "inventoryMany": "{count} poo bags",
+      "visibleText": "A roll of poo bags sits on the shelf by the door.",
+      "visibleIn": {
+        "plank": "A poo bag dispenser stands on a post near the plank, next to a garbage can."
+      },
+      "detail": "The bags come off the roll one at a time.",
+      "carriedDetail": "The bag is so thin that it takes a while to find which end opens.",
+      "takeText": "You tear a poo bag off the roll."
+    },
+    "hand sanitizer": {
+      "aliases": [
+        "sanitizer",
+        "bottle",
+        "bottle of hand sanitizer"
+      ],
+      "inventoryLabel": "hand sanitizer",
+      "visibleText": "A small bottle of hand sanitizer stands on the shelf by the door.",
+      "detail": "The bottle is small enough for a pocket.",
+      "carriedDetail": "The bottle sloshes a little. There’s plenty left.",
+      "takeText": "You put the hand sanitizer in your pocket."
+    },
+    "rubber squeaky ball": {
+      "aliases": [
+        "ball",
+        "rubber ball",
+        "squeaky ball",
+        "squeaky rubber ball"
+      ],
+      "inventoryLabel": "a rubber squeaky ball",
+      "mapMark": {
+        "mark": "o",
+        "at": [
+          12,
+          2
+        ]
+      },
+      "visibleText": "A scuffed rubber squeaky ball rests at the edge of the empty parking space.",
+      "detail": "The rubber is faded on the side that’s been facing the sun. There’s a little round hole for the squeaker.",
+      "carriedDetail": "The rubber ball gives a little when you squeeze it, and squeaks."
+    },
+    "stick": {
+      "inventoryLabel": "a stick",
+      "visibleText": "A forked stick lies on the bank beside the plank.",
+      "detail": "One end of the forked stick is worn smooth.",
+      "carriedDetail": "The forked stick is light enough to carry in one hand."
+    },
+    "short stick": {
+      "sharesWord": "stick",
+      "droppedByDogen": true,
+      "inventoryLabel": "a short stick",
+      "visibleText": "The stick Dogen danced with lies on the ground.",
+      "detail": "It’s a short, ordinary stick, a little damp in the middle.",
+      "carriedDetail": "The short stick is still a little damp in the middle, where Dogen held it.",
+      "takeText": "You pick up the stick Dogen dropped."
+    },
+    "pine cone": {
+      "inventoryLabel": "a pine cone",
+      "visibleText": "A pine cone lies on the trail at the overlook.",
+      "detail": "The pine cone’s scales have opened wide.",
+      "carriedDetail": "A bit of sap on the pine cone makes it stick to your fingers."
+    },
+    "book": {
+      "aliases": [
+        "books"
+      ],
+      "inventoryLabel": "a copy of Zen Mind, Beginner’s Mind",
+      "visibleText": "A copy of Zen Mind, Beginner’s Mind is on the top shelf of the Little Free Library.",
+      "detail": "The book is Zen Mind, Beginner’s Mind, by Shunryu Suzuki. It’s a slim one.",
+      "carriedDetail": "The book is Zen Mind, Beginner’s Mind, by Shunryu Suzuki. It’s a slim one.",
+      "readText": "Ah. Enlightening.",
+      "putBackText": "Maybe you should keep that. It’s nothing special.",
+      "takeText": "You take Zen Mind, Beginner’s Mind out of the Little Free Library."
+    },
+    "chicken feed": {
+      "aliases": [
+        "feed",
+        "chicken scratch",
+        "scratch",
+        "food",
+        "chicken food",
+        "sack",
+        "sack of feed",
+        "sack of chicken feed",
+        "bag of feed",
+        "bag of chicken feed",
+        "corn",
+        "cracked corn",
+        "seed",
+        "seeds",
+        "grain"
+      ],
+      "inventoryLabel": "a sack of chicken feed",
+      "visibleText": "A small paper sack sits on the curb, folded shut. Someone has written “for the coop” on it in marker.",
+      "detail": "The sack is folded over twice. Through the paper you can feel cracked corn and seeds.",
+      "carriedDetail": "The sack of chicken feed rustles when you move. It says “for the coop” in marker.",
+      "takeText": "You pick up the sack. It rustles, and it smells like cracked corn."
+    },
+    "dog toy": {
+      "aliases": [
+        "toy",
+        "chew toy",
+        "big dog toy",
+        "dogs toy"
+      ],
+      "cornerToy": true,
+      "inventoryLabel": "{a toy} that says {name}",
+      "visibleText": "{a toy} lies beside the trail. {tag}",
+      "detail": "{look} {tag}",
+      "carriedDetail": "{look} {tag}",
+      "takeText": "You pick up {the toy}."
+    },
+    "thank-you note": {
+      "aliases": [
+        "note",
+        "thank you note",
+        "thankyou note",
+        "thanks note",
+        "thank you card",
+        "thank-you card",
+        "card",
+        "letter"
+      ],
+      "porchTreasure": true,
+      "inventoryLabel": "a thank-you note",
+      "visibleText": "A thank-you note is tucked under the doormat.",
+      "detail": "The note says, “Thank you for finding my {toy}. I missed it very much. Your friend, {name}.” The handwriting is very good for a dog.",
+      "carriedDetail": "The note says, “Thank you for finding my {toy}. I missed it very much. Your friend, {name}.” The handwriting is very good for a dog.",
+      "takeText": "You pick up the thank-you note."
+    },
+    "bag of dog treats": {
+      "aliases": [
+        "bag of treats",
+        "treat bag"
+      ],
+      "alsoCalled": [
+        "dog treats",
+        "dog treat",
+        "treats",
+        "treat",
+        "dog biscuits",
+        "dog biscuit",
+        "biscuits",
+        "biscuit"
+      ],
+      "porchTreasure": true,
+      "inventoryLabel": "a bag of dog treats",
+      "visibleText": "A bag of dog treats sits on the doormat, tied with a ribbon.",
+      "detail": "The treats are made for a much bigger dog than Dogen.",
+      "carriedDetail": "The treats are made for a much bigger dog than Dogen.",
+      "takeText": "You pick up the bag of dog treats."
+    },
+    "box of dog treats": {
+      "aliases": [
+        "dog treats",
+        "dog treat",
+        "treats",
+        "treat",
+        "box",
+        "box of treats",
+        "treat box",
+        "dog treat box",
+        "box of dog biscuits",
+        "box of biscuits",
+        "dog biscuits",
+        "dog biscuit",
+        "biscuits",
+        "biscuit"
+      ],
+      "inventoryLabel": "a box of dog treats",
+      "visibleText": "A box of dog treats sits on the shelf by the door.",
+      "detail": "The treats are small. There are plenty of them.",
+      "carriedDetail": "The treats rattle in the box. There are plenty left.",
+      "takeText": "You take the box of dog treats off the shelf."
+    },
+    "plate of cookies": {
+      "aliases": [
+        "cookies",
+        "cookie",
+        "plate",
+        "napkin",
+        "paper napkin"
+      ],
+      "porchTreasure": true,
+      "inventoryLabel": "a plate of cookies",
+      "visibleText": "A plate of cookies sits by the front door, under a paper napkin.",
+      "detail": "The cookies are still warm. Someone has written “for a good neighbor” on the napkin.",
+      "carriedDetail": "The cookies are still warm. Someone has written “for a good neighbor” on the napkin.",
+      "eatText": "You eat a cookie. It’s a very good cookie.",
+      "takeText": "You pick up the plate of cookies. They’re still warm."
+    },
+    "egg": {
+      "aliases": [
+        "eggs",
+        "warm egg",
+        "chicken egg",
+        "hens egg",
+        "fresh egg"
+      ],
+      "fromQuest": true,
+      "inventoryLabel": "an egg",
+      "visibleText": "An egg is lying in the flower bed, outside the coop.",
+      "detail": "The egg is pale brown, with one small feather stuck to it. It’s nowhere near the coop.",
+      "carriedDetail": "The egg is still warm. You’re holding it the way you’d hold a very small Dogen.",
+      "takeText": "You pick up the egg. It’s still warm."
+    },
+    "car key": {
+      "aliases": [
+        "key",
+        "keys",
+        "car keys"
+      ],
+      "fromQuest": true,
+      "inventoryLabel": "a car key",
+      "visibleText": "A car key lies on the ground.",
+      "detail": "There’s a small prancing horse on the key.",
+      "carriedDetail": "There’s a small prancing horse on the key. A bit of hedge is still stuck in the ring."
+    },
+    "slice of cake": {
+      "aliases": [
+        "cake",
+        "slice",
+        "piece of cake",
+        "lemon cake",
+        "slice of lemon cake",
+        "piece of lemon cake"
+      ],
+      "porchTreasure": true,
+      "inventoryLabel": "a slice of lemon cake",
+      "visibleText": "A slice of lemon cake sits by the door under an upside-down glass bowl.",
+      "detail": "It’s a tall, yellow slice. You can tell it had enough eggs.",
+      "carriedDetail": "It’s a tall, yellow slice. You can tell it had enough eggs.",
+      "eatText": "You take a bite of the cake. It has exactly the right number of eggs in it.",
+      "takeText": "You pick up the slice of cake."
+    },
+    "bowl of water": {
+      "aliases": [
+        "bowl",
+        "water bowl",
+        "dog bowl",
+        "dogs bowl",
+        "water dish",
+        "dish"
+      ],
+      "alsoCalled": [
+        "water"
+      ],
+      "porchTreasure": true,
+      "stays": "You leave it there. It’s for Dogen.",
+      "dogenText": "Dogen takes a long drink.",
+      "inventoryLabel": "a bowl of water",
+      "visibleText": "Next to the door there’s a bowl of water. A piece of tape on it says DOG, in very neat letters.",
+      "detail": "The water is fresh. Whoever left it checked twice that the bowl was level.",
+      "carriedDetail": "The water is fresh."
+    },
+    "mug": {
+      "aliases": [
+        "cup",
+        "coffee mug",
+        "coffee cup",
+        "tea cup",
+        "teacup",
+        "tea mug",
+        "speckled mug",
+        "dogen mug",
+        "good dogen mug",
+        "dogens mug",
+        "dogen’s mug",
+        "dogen's mug",
+        "sanas mug",
+        "sana’s mug",
+        "sana's mug",
+        "ceramic mug"
+      ],
+      "porchTreasure": true,
+      "inventoryLabel": "a mug that says GOOD DOGen",
+      "visibleText": "A mug sits on the porch, right in front of the door.",
+      "detail": "The mug is speckled blue and brown, like the ones Sana makes. It says GOOD DOGen. The “en” is still wet.",
+      "carriedDetail": "The mug is speckled blue and brown, like the ones Sana makes. It says GOOD DOGen. The “en” is still wet.",
+      "takeText": "You pick up the mug by the handle. It fits your hand."
+    },
+    "earplugs": {
+      "aliases": [
+        "earplug",
+        "ear plugs",
+        "ear plug",
+        "plugs",
+        "pair of earplugs",
+        "two pairs of earplugs",
+        "pairs of earplugs"
+      ],
+      "porchTreasure": true,
+      "inventoryLabel": "two pairs of earplugs",
+      "visibleText": "Two pairs of earplugs are lined up on the porch rail. One pair is yours. The other is much too big.",
+      "detail": "One pair is your size. You’re not sure anybody is the other size.",
+      "carriedDetail": "One pair is your size. You’re not sure anybody is the other size.",
+      "wearText": "You put in your pair. It’s very quiet. You take them out again, so you can hear what’s coming.",
+      "takeText": "You pick up both pairs of earplugs."
+    }
+  },
+  "scenery": {
+    "doormat": {
+      "seenFrom": [
+        "porch"
+      ],
+      "detail": "One corner of the mat curls up over the last two letters of WELCOME."
+    },
+    "camry": {
+      "aliases": [
+        "car"
+      ],
+      "seenFrom": [
+        "porch",
+        "walkway",
+        "street",
+        "drivewayMouth",
+        "parkingSpace"
+      ],
+      "detail": "The white Toyota Camry takes up the parking space nearest the walkway."
+    },
+    "garbage can": {
+      "aliases": [
+        "garbage",
+        "trash",
+        "trash can",
+        "can",
+        "bin",
+        "garbage bin",
+        "trash bin"
+      ],
+      "seenFrom": [
+        "parkingSpace",
+        "plank"
+      ],
+      "detail": "The garbage can has a lid that shuts tight, which is the best thing about it."
+    },
+    "flower bed": {
+      "aliases": [
+        "flowerbed",
+        "flowers"
+      ],
+      "seenFrom": [
+        "coop"
+      ],
+      "detail": "It was a flower bed until recently."
+    },
+    "little free library": {
+      "seenFrom": [
+        "figwood003"
+      ],
+      "detail": "The Little Free Library is a wooden cabinet on a post, with a shingled roof and a glass door. Paperbacks lean against each other on two shelves.",
+      "hangable": true,
+      "hangText": "You loop the leash over the little shingled roof of the Little Free Library.",
+      "hangingText": "The leash hangs from the roof of the Little Free Library, its brass clip resting against the glass door.",
+      "takeBackText": "You lift the leash off the roof of the Little Free Library."
+    },
+    "basketball hoop": {
+      "aliases": [
+        "hoop",
+        "basketball net",
+        "backboard"
+      ],
+      "seenFrom": [
+        "culDeSac"
+      ],
+      "detail": "The hoop stands on a pole at the curb, facing down Lotus Lane. The whole turnaround is its court."
+    },
+    "ferrari": {
+      "aliases": [
+        "car"
+      ],
+      "seenFrom": [
+        "figwood005"
+      ],
+      "detail": "Bill’s yellow Ferrari is spotless. Even the tires look polished."
+    },
+    "cats": {
+      "seenFrom": [
+        "figwood005"
+      ],
+      "detail": "A gray cat on the sill at 012 blinks at you slowly. The other seven ignore you."
+    },
+    "woodworking bench": {
+      "aliases": [
+        "workbench"
+      ],
+      "seenFrom": [
+        "figwood007"
+      ],
+      "detail": "Clamps hang in a row above Ellis’s bench. A half-built chair sits upside down on top of it."
+    },
+    "hedge": {
+      "aliases": [
+        "branch"
+      ],
+      "seenFrom": [
+        "figwood007"
+      ],
+      "detail": "The hedge at 014 is clipped flat and square, except for the one branch sticking out at dog height.",
+      "hangable": true,
+      "hangText": "You hook the leash over the branch sticking out of the hedge at 014.",
+      "hangingText": "The leash dangles from the branch sticking out of the hedge at 014.",
+      "takeBackText": "You unhook the leash from the branch."
+    },
+    "bowser": {
+      "aliases": [
+        "corgi"
+      ],
+      "seenFrom": [
+        "figwood009"
+      ],
+      "detail": "Bowser has both front paws on the windowsill at 016, ears up."
+    },
+    "chair": {
+      "seenFrom": [
+        "figwood009"
+      ],
+      "detail": "An empty wooden chair sits on the porch at 016, angled toward the street."
+    },
+    "stone wall": {
+      "seenFrom": [
+        "street"
+      ],
+      "detail": "The low stone wall in front of 008 is warm from the sun."
+    },
+    "sprinkler": {
+      "seenFrom": [
+        "figwoodWest1"
+      ],
+      "detail": "The sprinkler head is aimed squarely at Nora’s front path. A small red light on its sensor blinks."
+    },
+    "parrot": {
+      "seenFrom": [
+        "figwoodWest2"
+      ],
+      "detail": "The parrot is green with a red patch on its head. It turns sideways to watch you with one eye."
+    },
+    "poison ivy": {
+      "aliases": [
+        "ivy",
+        "foliage"
+      ],
+      "seenFrom": [
+        "preserveEntrance"
+      ],
+      "detail": "Glossy leaves in sets of three climb through the brush. Better to stay on the trail."
+    },
+    "porch swing": {
+      "seenFrom": [
+        "cornerYard"
+      ],
+      "detail": "The porch swing at 002 Lotus Lane hangs from two chains and creaks a little in the breeze."
+    },
+    "bridge": {
+      "seenFrom": [
+        "bridge"
+      ],
+      "detail": "The bridge boards are worn pale down the middle, where the cars go."
+    },
+    "creek": {
+      "aliases": [
+        "water"
+      ],
+      "seenFrom": [
+        "bridge",
+        "lotusHill1",
+        "ridge",
+        "ridgeClearing",
+        "plank"
+      ],
+      "detail": "The creek runs shallow and clear over smooth stones."
+    },
+    "fallen log": {
+      "seenFrom": [
+        "ridgeLog"
+      ],
+      "detail": "The top of the log is polished from years of sitting. There’s a small drift of gravel underneath."
+    },
+    "wooden steps": {
+      "seenFrom": [
+        "ridgeSteps"
+      ],
+      "detail": "Someone built the steps out of whatever lumber was around. The third one is more of a suggestion."
+    },
+    "gauge": {
+      "seenFrom": [
+        "lotusHill1"
+      ],
+      "detail": "The gauge is a painted board marked in feet. Today the creek is just below the 1."
+    },
+    "rain chain": {
+      "seenFrom": [
+        "lotusHill1"
+      ],
+      "detail": "A string of copper cups runs from the gutter at 004 down into the ceramic bowl."
+    },
+    "ceramic bowl": {
+      "seenFrom": [
+        "lotusHill1"
+      ],
+      "detail": "The glazed bowl under the rain chain is full to the brim."
+    },
+    "rabbits": {
+      "aliases": [
+        "rabbit run"
+      ],
+      "seenFrom": [
+        "lotusHill2"
+      ],
+      "detail": "Two brown rabbits share a wire run with a wooden hutch at one end."
+    },
+    "porch bench": {
+      "seenFrom": [
+        "lotusHill3"
+      ],
+      "detail": "Howard’s bench is weathered gray. It faces downhill, toward the bridge."
+    },
+    "boot brush": {
+      "seenFrom": [
+        "lotusHill3"
+      ],
+      "detail": "The boot brush is a block of stiff bristles bolted to Avery’s gate post, caked with dried mud."
+    },
+    "poo bag dispenser": {
+      "aliases": [
+        "dispenser",
+        "post"
+      ],
+      "seenFrom": [
+        "plank"
+      ],
+      "detail": "A green metal box on a post, with the end of a roll of poo bags sticking out of the bottom."
+    },
+    "plank": {
+      "seenFrom": [
+        "plank"
+      ],
+      "detail": "The plank is thick and silvered with age. It doesn’t give at all when you step on it."
+    }
+  },
+  "home": {
+    "hookWithLeash": "A wooden peg holds the leash by its woven handle.",
+    "hookWithoutLeash": "The bare wooden peg has a polished groove where the leash usually hangs.",
+    "emptyHook": "The hook by the door is empty.",
+    "openDoor": "The front door is open.",
+    "closedDoor": "The front door is closed."
+  },
+  "parking": {
+    "car": {
+      "near": "A car is parked on this side of the street, blocking the way {direction}.",
+      "opposite": "A car is parked across the street.",
+      "refusal": "A parked car blocks this side of the street."
+    },
+    "ferrari": {
+      "near": "A bright yellow Ferrari is parked on the street outside 005, blocking the way {direction}.",
+      "opposite": "A bright yellow Ferrari is parked across the street, outside 005.",
+      "refusal": "Bill’s Ferrari blocks this side of the street."
+    },
+    "ferrariDriveway": "A bright yellow Ferrari is parked in the driveway at 005."
+  }
+}

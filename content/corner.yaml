@@ -1,0 +1,132 @@
+# The three big dogs at the corner of 009 Figwood Drive, and the toy they lost.
+# Edit this file, then run `npm run play` or `npm run build` (or `npm run
+# content`) to regenerate content/generated/corner.json, which the game reads.
+# The rules are in game.ts, and so far they're these (Mike, 2026-12-24): nobody
+# ever sees these dogs, only hears them. Dogen is too scared of them to go south
+# from the four-way stop. Somewhere in the preserve is a toy with one dog's name
+# on it, the name a man in the house keeps yelling. Once they have it back, the
+# corner is safe for the rest of the walk. Nothing says to do any of that.
+#
+# heardFrom    the rooms where the dogs and the house can be heard.
+# fence        the rooms where the fence is within reach, and the side of the
+#              road it's on.
+# tooScared    where Dogen won't go on, and which way, while they're barking.
+# breeds       the big breeds, each with how it sounds. Three are drawn for each
+#              walk and fill in {dogs}.
+# barking      the description while they bark.
+# quiet        the description once they have their toy.
+# names        what the dog who gets yelled at is called. One for each walk.
+# yelling      how the yelling reads. {name} is that name in capitals, and {line}
+#              is one of `yells`, or of `praise` once they have the toy. The next
+#              one in the list comes up each time the player walks somewhere they
+#              can hear it, tries to go past, or listens. It's in the replies,
+#              not the description, so it's never scrolled out of sight.
+# refusal      trying to go that way with Dogen.
+# toys         what the toy can be. One for each walk. Mike's are the first three,
+#              and Mike wants plenty, all for a tough guy dog (2026-12-24).
+#   toy        what it is, starting with a or an.
+#   words      other words the player can use. Any part of its name works too.
+#   look       what `look at` shows.
+#   tag        how it says whose it is. {name} as above.
+# toyRooms     where the toy can lie. One for each walk, all in the preserve.
+#              The rest of its text is under `dog toy` in objects.yaml.
+# give         offering the dogs something over the fence.
+#   toy        when it's their toy. {the toy} is its name with “the”.
+#   given      the toy again, once they have it.
+#   ball       the squeaky ball, which is Dogen's (Mike, 2026-12-23).
+#   other      anything else. {item} is its name.
+#   busy       anything else, once they have their toy.
+#   tooFar     from across the street.
+# examine      what `look at` shows for the dogs, the fence and whoever is
+#              yelling. `dogsQuiet` is the dogs once they have their toy.
+
+heardFrom: [ figwood009, stop, stopEast, cornerYard, cornerYardEnd ]
+fence: { figwood009: south, stop: south, cornerYard: west, cornerYardEnd: west }
+tooScared: { stop: south, stopEast: south }
+
+breeds:
+  a Great Dane: the boom of a Great Dane
+  a Saint Bernard: the slow woof of a Saint Bernard
+  a Newfoundland: the gruff cough of a Newfoundland
+  an Irish wolfhound: the howl of an Irish wolfhound
+  an English mastiff: the thunder of an English mastiff
+  a Leonberger: the deep roar of a Leonberger
+barking: "Loud barking comes over the fence at 009: {dogs}."
+quiet: "The barking at 009 has stopped. Behind the fence, three very large dogs are chewing."
+
+names: [ Buster, Killer, Rocky, Tank, Brutus, Butch, Diesel, Spike, Rambo, Bruiser ]
+yelling: A man in the house yells out into the yard, “{name}! {line}”
+yells:
+  - Knock it off!
+  - Get down from there!
+  - What did I just say?
+  - That’s enough!
+  - Leave the fence alone!
+  - Not again!
+praise:
+  - Good boy!
+  - Where did you find that?
+  - Share it with your brothers!
+
+refusal: You start south. The barking gets louder. Dogen is too scared to go that way.
+
+toys:
+  - toy: a chewed-up rope
+    words: [ chewed up rope, chewed rope, rope toy, tug rope, tug toy, tug of war rope ]
+    look: The rope is as thick as your wrist, and both ends are chewed to fuzz.
+    tag: A tag tied to it says {name}.
+  - toy: a shredded football
+    words: [ ball, foot ball, torn football ]
+    look: The football is in ribbons. Something with a very big mouth did this.
+    tag: It says {name} across the side in marker.
+  - toy: a toothmarked rubber log
+    words: [ tooth marked rubber log, chewed log, chewed rubber log, rubber toy ]
+    look: The rubber log is as long as your arm. The toothmarks go deep.
+    tag: One end says {name} in marker.
+  - toy: a gnawed rubber bone
+    words: [ chewed bone, chewed rubber bone, rubber toy ]
+    look: The rubber bone is heavy enough to need both hands. One end is mostly gone.
+    tag: It says {name} down the middle in marker.
+  - toy: a punctured rubber tire
+    words: [ tyre, rubber tyre, chewed tire, rubber toy ]
+    look: The tire is a real one, off something small. The holes in it are toothmarks.
+    tag: It says {name} on the side in white paint.
+  - toy: a splintered bowling pin
+    words: [ chewed bowling pin, broken bowling pin ]
+    look: The bowling pin has lost most of its neck. It wasn’t knocked down. It was taken down.
+    tag: It says {name} around the bottom in marker.
+  - toy: a mangled hubcap
+    words: [ hub cap, mangled hub cap, bent hubcap ]
+    look: The hubcap is folded nearly in half, with a row of dents along the edge the size of teeth.
+    tag: The name {name} is scratched into the middle.
+  - toy: a chewed-up work boot
+    words: [ chewed up work boot, chewed boot, chewed up boot, shoe, steel toe boot ]
+    look: The boot is chewed down to its steel toe. The steel toe has toothmarks, too.
+    tag: Inside, where a person’s name would go, it says {name}.
+  - toy: a frayed length of fire hose
+    words: [ firehose, frayed fire hose, piece of fire hose, frayed hose ]
+    look: The fire hose was made to stand up to fire. Nobody asked about dogs.
+    tag: It says {name} along the side in block letters.
+  - toy: a dented rubber barbell
+    words: [ bar bell, dumbbell, weight, chewed barbell, rubber toy ]
+    look: The barbell is solid rubber, and somebody has been working out with it.
+    tag: It says {name} on both ends.
+  - toy: a gouged hockey puck
+    words: [ chewed puck, chewed hockey puck ]
+    look: The hockey puck has a bite out of it, like a cookie.
+    tag: It says {name} on the back in marker.
+toyRooms: [ preserveEntrance, uphillTrail, trailBend, ridgeLog, ridgeClearing, ridgeSteps ]
+
+give:
+  toy: You throw {the toy} over the fence. The barking stops. Then you hear three very large dogs all chewing on it at once.
+  given: They already have it.
+  ball: That’s Dogen’s ball!
+  other: You hold the {item} up to the fence. The barking doesn’t change. You keep it.
+  busy: The dogs are busy with their toy.
+  tooFar: The fence is across the street.
+
+examine:
+  dogs: You can’t see them. You don’t need to.
+  dogsQuiet: You can’t see them, but you can hear them chewing.
+  fence: The fence is solid, and taller than you are. You can’t see over it or through it.
+  house: You can’t see him. You can only hear him.

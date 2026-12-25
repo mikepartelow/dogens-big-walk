@@ -1,0 +1,52 @@
+{
+  "limit": 10,
+  "changes": {
+    "freakout": 3,
+    "revving": 1,
+    "friendly": 0,
+    "yelledAt": 2,
+    "messyHand": 2,
+    "stick": -3,
+    "lizard": -1,
+    "snake": -1,
+    "salamander": -1,
+    "box": -2,
+    "ballToss": -2,
+    "stickGift": -2,
+    "petting": -1,
+    "calming": -1,
+    "fogLifts": -10,
+    "porchTreasure": -2
+  },
+  "times": {
+    "box": 1,
+    "ballToss": 1,
+    "stickGift": 1,
+    "petting": 2
+  },
+  "rubsOff": 7,
+  "moods": [
+    "delighted",
+    "chipper",
+    "breezy",
+    "fine",
+    "“fine”",
+    "sighing",
+    "fidgety",
+    "frazzled",
+    "muttering",
+    "last nerve",
+    "going home"
+  ],
+  "feelings": {
+    "0": "You’re in a good mood.",
+    "1": "You’re a little less calm than you were.",
+    "5": "You’re not enjoying this much.",
+    "7": "You’ve had nearly enough."
+  },
+  "better": "You feel better than you did.",
+  "enough": {
+    "out": "That’s it. You’ve had enough. You take Dogen home.",
+    "home": "That’s it. You’ve had enough."
+  }
+}

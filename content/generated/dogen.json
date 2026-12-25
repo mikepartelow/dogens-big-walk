@@ -1,0 +1,424 @@
+{
+  "here": "Dogen is here.",
+  "homeward": {
+    "here": "Dogen seems tired. He’s pulling {way}, toward home.",
+    "lifted": "Dogen seems tired, all of a sudden. He pulls {way}, toward the front door.",
+    "pulls": [
+      "Dogen pulls {way}, toward home.",
+      "Dogen seems tired. He pulls {way}.",
+      "Dogen knows the way home. It’s {way}."
+    ],
+    "door": "Dogen seems tired. He’s looking at the front door."
+  },
+  "leashed": "Dogen is on his leash.",
+  "otherEnd": "Dogen is on the other end of it.",
+  "detail": {
+    "loose": "Dogen looks back at you.",
+    "leashed": "Dogen is on his leash. He looks back at you.",
+    "upset": "Dogen is too upset to look at you.",
+    "tired": "Dogen is on his leash. He looks tired."
+  },
+  "leashDetail": "The woven handle fits around your wrist. Dogen is on the other end.",
+  "leash": {
+    "on": "You clip the leash on Dogen.",
+    "already": "Dogen is already on his leash.",
+    "noLeash": "You don’t have the leash.",
+    "off": "You take the leash off Dogen.",
+    "offToHook": "You take the leash off Dogen and hang it back on the hook.",
+    "notOn": "Dogen isn’t on his leash.",
+    "outside": "Not out here. The leash stays on until you’re home.",
+    "doorOpen": "Not with the front door open."
+  },
+  "moods": [
+    "good boy",
+    "waggy",
+    "all ears",
+    "fine",
+    "“fine”",
+    "squirrelly",
+    "bristling",
+    "unglued",
+    "growly",
+    "bonkers",
+    "freaking out"
+  ],
+  "stay": "You feel Dogen staring at your back. Don’t leave him!",
+  "home": "Dogen runs inside.",
+  "over": "The walk is over.",
+  "quitting": {
+    "ask": "Do you want to end the walk here? You can’t come back to it.",
+    "stay": "The walk goes on."
+  },
+  "notUnderstood": {
+    "unknown": "You’re not sure what that means, and Dogen isn’t saying. Try “help” to see what you can do here.",
+    "bare": "What do you want to {verb}?",
+    "magic": "Nothing happens. You could spend years learning to do that on purpose."
+  },
+  "later": {
+    "tired": "Later, you’re in another room. It’s quiet. Dogen is sound asleep, and your favorite shoes are right where you left them.",
+    "bored": "Later, while you’re in another room, Dogen gets bored and destroys your favorite shoes, because he didn’t get tired enough on his walk.",
+    "noWalk": "Later, while you’re in another room, Dogen gets bored and destroys your favorite shoes, because he didn’t get a walk."
+  },
+  "pariah": "Word gets around about what you left behind. The neighborhood turns against you. You’re a pariah.",
+  "forgiven": "Out on the porch, where your presents turned up, is the poop you left behind, in a neatly tied bag. Nobody says a word.",
+  "door": {
+    "outside": {
+      "nothing": 15,
+      "vehicle": 40,
+      "animal": 45
+    },
+    "nothing": "You open the front door. There’s nothing out there. Dogen just sits there.",
+    "vehicle": "You open the front door just as {vehicle} roars past. Dogen runs upstairs. He refuses to walk.",
+    "vehicles": [
+      "a garbage truck",
+      "a motorcycle",
+      "a loud muscle car"
+    ],
+    "animal": "You open the front door. There’s {animal} right outside. Dogen barks and lunges toward the door, and you close it.",
+    "animals": [
+      "a cat",
+      "a raccoon",
+      "a deer",
+      "a coyote"
+    ],
+    "calmingTurns": 3
+  },
+  "visitor": "You left the door wide open! There’s {animal} in the entryway. Dogen barks and lunges. It shoots past you and out of the house.",
+  "stops": {
+    "chance": 0.2,
+    "freshChance": 0.6,
+    "freshTurns": 5,
+    "rest": 2,
+    "ready": "Dogen is ready to go.",
+    "pushing": "You start to go.",
+    "sniff": {
+      "weight": 4,
+      "least": 1,
+      "most": 3,
+      "marks": 0.6,
+      "sniffsAgain": 0.35,
+      "dislikesDogs": 0.95,
+      "start": "Dogen stops to sniff {a}.",
+      "fresh": "Dogen stops to sniff {a}. A dog must have just peed there.",
+      "more": [
+        "Dogen is still sniffing {the}.",
+        "Dogen sniffs {the} from the other side.",
+        "Dogen sniffs one part of {the} very carefully.",
+        "You have nowhere else to be. Neither does {the}."
+      ],
+      "mark": "Dogen marks {the}.",
+      "again": "Dogen sniffs the spot he just marked.",
+      "doing": "Dogen is sniffing {the}.",
+      "doingMark": "Dogen is marking {the}.",
+      "doingAgain": "Dogen is sniffing where he marked {the}.",
+      "wont": "Dogen keeps sniffing.",
+      "wontMark": "Dogen isn’t finished.",
+      "spots": {
+        "street": {
+          "south": [
+            "a bush"
+          ],
+          "north": [
+            "the stone wall"
+          ]
+        },
+        "drivewayMouth": {
+          "south": [
+            "a rock"
+          ],
+          "north": [
+            "a bush"
+          ]
+        },
+        "figwood003": {
+          "south": [
+            "the library post",
+            "a bush"
+          ],
+          "north": [
+            "a bush",
+            "a rock"
+          ]
+        },
+        "figwood005": {
+          "south": [
+            "a bush",
+            "a rock"
+          ],
+          "north": [
+            "a bush"
+          ]
+        },
+        "figwood007": {
+          "south": [
+            "a rock",
+            "a bush"
+          ],
+          "north": [
+            "the hedge"
+          ]
+        },
+        "figwood009": {
+          "south": [
+            "the fence"
+          ],
+          "north": [
+            "a bush",
+            "a rock"
+          ]
+        },
+        "figwoodWest1": {
+          "south": [
+            "a bush",
+            "a rock"
+          ],
+          "north": [
+            "a bush"
+          ]
+        },
+        "figwoodWest2": {
+          "south": [
+            "a bush",
+            "a rock"
+          ],
+          "north": [
+            "a rock"
+          ]
+        },
+        "figwoodWest3": {
+          "south": [
+            "a bush",
+            "a rock"
+          ],
+          "north": [
+            "a bush"
+          ]
+        },
+        "stop": {
+          "any": [
+            "the stop sign"
+          ]
+        },
+        "stopEast": {
+          "any": [
+            "the stop sign"
+          ]
+        },
+        "cornerYard": {
+          "west": [
+            "the fence"
+          ],
+          "east": [
+            "a bush",
+            "a rock"
+          ]
+        },
+        "cornerYardEnd": {
+          "west": [
+            "the fence"
+          ],
+          "east": [
+            "a bush"
+          ]
+        },
+        "lotusHill1": {
+          "west": [
+            "the fence"
+          ],
+          "east": [
+            "a bush",
+            "a rock"
+          ]
+        },
+        "lotusHill2": {
+          "west": [
+            "a rock"
+          ],
+          "east": [
+            "a bush"
+          ]
+        },
+        "lotusHill3": {
+          "west": [
+            "a bush"
+          ],
+          "east": [
+            "the gate post"
+          ]
+        },
+        "culDeSac": {
+          "any": [
+            "the basketball pole",
+            "a bush"
+          ]
+        },
+        "ridgeSteps": {
+          "any": [
+            "the bottom step",
+            "a bush"
+          ]
+        },
+        "ridge": {
+          "any": [
+            "a bush",
+            "a rock"
+          ]
+        },
+        "ridgeClearing": {
+          "any": [
+            "a rock",
+            "a bush"
+          ]
+        },
+        "ridgeLog": {
+          "any": [
+            "the fallen log"
+          ]
+        },
+        "trailBend": {
+          "any": [
+            "a rock",
+            "a bush"
+          ]
+        },
+        "uphillTrail": {
+          "any": [
+            "a bush",
+            "a rock"
+          ]
+        },
+        "plank": {
+          "any": [
+            "a rock"
+          ]
+        },
+        "preserveEntrance": {
+          "any": [
+            "a bush",
+            "a rock"
+          ]
+        }
+      }
+    },
+    "lizard": {
+      "weight": 1,
+      "least": 1,
+      "most": 2,
+      "rooms": [
+        "figwoodWest1",
+        "figwoodWest2",
+        "figwoodWest3",
+        "preserveEntrance",
+        "uphillTrail",
+        "trailBend",
+        "ridgeLog",
+        "ridgeClearing",
+        "ridge",
+        "ridgeSteps"
+      ],
+      "start": "A lizard darts out in front of you. Dogen lunges at it.",
+      "sunning": "Dogen lunges at the lizard on the wall. It’s gone before he gets there.",
+      "more": [
+        "The lizard is long gone. Dogen isn’t so sure.",
+        "Dogen is still leaning toward where the lizard went."
+      ],
+      "doing": "Dogen is leaning toward where the lizard went.",
+      "wont": "Dogen keeps looking for the lizard."
+    },
+    "snake": {
+      "weight": 2,
+      "least": 1,
+      "most": 2,
+      "rooms": [
+        "preserveEntrance",
+        "uphillTrail",
+        "trailBend",
+        "ridgeLog",
+        "ridgeClearing",
+        "ridge",
+        "ridgeSteps"
+      ],
+      "start": "A harmless little snake slides across the trail in front of you. Dogen lunges at it.",
+      "more": [
+        "The snake is long gone. Dogen isn’t so sure.",
+        "Dogen is still leaning toward where the snake went."
+      ],
+      "doing": "Dogen is leaning toward where the snake went.",
+      "wont": "Dogen keeps looking for the snake.",
+      "detail": "It slid off into the brush before Dogen got there. It was the harmless kind."
+    },
+    "salamander": {
+      "room": "garage",
+      "least": 1,
+      "most": 2,
+      "start": "A salamander is sitting on the cool concrete. Dogen pounces at it. It slips into a crack in the wall before he lands.",
+      "more": [
+        "The salamander stays in the wall. Dogen stays in front of it.",
+        "Dogen is still watching the crack in the wall."
+      ],
+      "doing": "Dogen is watching the crack where the salamander went.",
+      "wont": "Dogen keeps watching the crack in the wall.",
+      "detail": "All you can see is the tip of a tail, and then not even that.",
+      "crack": "The crack is just wide enough for a salamander. It’s much too narrow for Dogen."
+    },
+    "stick": {
+      "after": [
+        3,
+        8
+      ],
+      "least": 2,
+      "most": 4,
+      "start": "Dogen grabs a stick off the street and dances around with it.",
+      "more": [
+        "Dogen dances all the way around you with the stick.",
+        "Dogen is still dancing with the stick.",
+        "Dogen dances the other way. The stick goes with him.",
+        "You turn in place so the leash doesn’t tangle. Dogen dances on."
+      ],
+      "doing": "Dogen is dancing around with a stick.",
+      "wont": "Dogen keeps dancing.",
+      "done": "Dogen drops the stick. He’s ready to go.",
+      "holding": "Dogen has it, and he isn’t done dancing.",
+      "detail": "It’s an ordinary stick. Dogen is dancing around with it."
+    }
+  },
+  "distract": {
+    "name": "You say his name.",
+    "leash": "You pull on the leash.",
+    "ball": "The ball squeaks.",
+    "stick": "You wave the stick.",
+    "stickWorks": 0.33,
+    "looks": "Dogen looks back at you.",
+    "noBall": "You don’t have the ball.",
+    "noStick": "You don’t have a stick."
+  },
+  "pet": "You pet Dogen.",
+  "give": {
+    "ball": "You give Dogen the ball. He tosses it cutely in the air, and you catch it.",
+    "stick": "You give Dogen the stick. He dances around with it until he drops it, and you pick it up.",
+    "treat": "You give Dogen a treat. He eats it.",
+    "treatCalms": 3,
+    "calms": 1,
+    "averts": 0.5,
+    "upset": {
+      "ball": "You offer Dogen the ball.",
+      "stick": "You offer Dogen the stick.",
+      "treat": "You give Dogen a treat."
+    },
+    "other": "You offer Dogen the {item}. He looks back at you. You keep it."
+  },
+  "lungesAt": "Dogen lunges for the dog treats. You hold on to the leash.",
+  "box": {
+    "room": "garage",
+    "calms": 3,
+    "sits": "Dogen gets into the box and sits down. It’s his box. It says so.",
+    "already": "Dogen is already in the box.",
+    "sitting": "Dogen is sitting in his box.",
+    "out": "Dogen gets out of the box.",
+    "notIn": "Dogen isn’t in the box.",
+    "none": "There’s no box here for Dogen to sit in.",
+    "empty": "The box says DOGEN on the side. It’s empty, and it looks about his size.",
+    "full": "The box says DOGEN on the side, and there’s Dogen, inside it. That’s how you know it’s accurate.",
+    "leaveIt": "It’s Dogen’s box. You leave it the way it is."
+  }
+}

@@ -1,0 +1,78 @@
+# The chickens at 001 Lotus Lane, who have got out of their coop. Edit this
+# file, then run `npm run play` or `npm run build` (or `npm run content`) to
+# regenerate content/generated/chickens.json, which the game reads. The rules
+# are in game.ts.
+#
+# Mike, 2026-12-24: the chickens are out, and Dogen lunges at them. Put the feed
+# in the coop, they run in, close the coop, and that's it. Nothing the player
+# reads says so. Feed scattered anywhere but in the coop only brings the
+# chickens to where Dogen can lunge at them, and never uses up the sack.
+#
+# item         the portable thing they eat.
+# words        what the player can call the chickens and the coop.
+# mapMarks     the characters that draw the chickens in the coop's map picture
+#              (rooms.yaml). They're rubbed out once the chickens are in.
+# here         a line in the description, and `chickens` and `coop` are what
+#              `examine` shows. Each has four versions:
+#   loose      the chickens are out and the coop is open
+#   shutOut    the chickens are out and the coop is closed
+#   eating     the chickens are in and the coop is open
+#   safe       the chickens are in and the coop is closed
+# lunge        coming to the coop while they're out.
+# catch        trying to catch, chase or herd them. `in` is once they're in.
+# feed         using the feed.
+#   inCoop     in the open coop: they run in, and the sack is empty
+#   inYard     anywhere else, while they're out
+#   closed     in the coop while it's closed
+#   none       without the feed, while they're out
+#   fed        without the feed, once they're in
+#   refuse     offering something else. {item} is its name
+# door         opening and closing the coop.
+#   closeOut   closing it with the chickens still out
+#   closeIn    closing it with them inside, which finishes the quest
+#   open       opening it again, which is only possible while they're out
+#   leaveIt    trying to open it once they're safe
+#   isOpen, isClosed  when it is already
+#   notHere    anywhere else
+
+item: chicken feed
+words:
+  chickens: [ chickens, chicken, hens, hen, birds, bird, chooks, flock ]
+  coop: [ coop, chicken coop, hen house, henhouse, chicken house, coop door, door, gate, latch, feed pan, pan, wire ]
+mapMarks: ▙▗▛▝▜▘▖▟
+
+here:
+  loose: Chickens are wandering all over the front yard. The coop door hangs open, and there’s nobody inside.
+  shutOut: Chickens are wandering all over the front yard. The coop is closed, and there’s nobody inside.
+  eating: The chickens are all in the coop, pecking at the feed. The coop door hangs open.
+  safe: The chickens are all in the coop, and the door is latched. You hear soft clucks.
+chickens:
+  loose: The chickens are scratching up somebody’s flower bed. One of them stops to look at Dogen, first with one eye and then with the other.
+  shutOut: The chickens are scratching up somebody’s flower bed. One of them has noticed that the coop is closed, and doesn’t seem to mind.
+  eating: The chickens are elbowing each other aside to get at the feed. Nobody is watching the door.
+  safe: Through the wire you can see the chickens combing the straw for the last few seeds. One hen looks back at you.
+coop:
+  loose: The coop is a little wooden house with a wire front. There’s clean straw on the floor and an empty feed pan. The door hangs open.
+  shutOut: The coop is a little wooden house with a wire front. There’s clean straw on the floor and an empty feed pan. The door is closed.
+  eating: You can’t see the feed pan for chickens. The door hangs open.
+  safe: The door is latched, and every chicken is on the right side of it.
+
+lunge: Dogen lunges at the chickens. They scatter in every direction, and you hold on to the leash.
+catch:
+  out: You take one step toward the chickens. Dogen takes several. Every chicken is suddenly somewhere else.
+  in: The chickens are fine where they are.
+feed:
+  inCoop: You toss the feed into the coop until the sack is empty. Every chicken in the yard stops and looks up. Then they all run for the coop at once and squeeze in through the door.
+  inYard: You toss a handful of feed on the ground. The chickens come running. Dogen lunges at them, and they scatter again. There’s plenty of feed left in the sack.
+  closed: The coop is closed. You keep the feed.
+  none: The chickens look at your empty hands. You have nothing they want.
+  fed: You have nothing left to give them. They’re busy, anyway.
+  refuse: You hold out the {item}. The chickens look at it, then at you, and go back to scratching.
+door:
+  closeOut: You close the coop. The chickens watch you do it from the yard.
+  closeIn: You close the coop and drop the latch. You count the chickens through the wire. They’re all there. Out here, in what’s left of the flower bed, somebody has left an egg.
+  open: You open the coop.
+  leaveIt: The chickens are all in there. You leave it closed.
+  isOpen: The coop is already open.
+  isClosed: The coop is already closed.
+  notHere: There’s no coop here.

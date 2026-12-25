@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Copyright (c) 2026 Mike Partelow. The code is under the MIT License. All rights reserved on the story and text. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="unknown">
+<meta name="build" content="unknown">
+<title>Dogen’s Big Walk</title>
+<meta name="description" content="A comic text adventure about walking one particular dog.">
+<meta property="og:title" content="Dogen’s Big Walk">
+<meta property="og:description" content="A comic text adventure about walking one particular dog.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mikepartelow.github.io/dogens-big-walk/">
+<meta property="og:image" content="https://mikepartelow.github.io/dogens-big-walk/screenshot.png">
+<!-- The player, as the map draws them. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b2a27'/%3E%3Ctext x='16' y='23' font-family='Menlo,Consolas,monospace' font-size='24' font-weight='bold' text-anchor='middle' fill='%23d9b56c'%3E@%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #fbf8f1;
+    --ink: #2b2a27;
+    --muted: #6b665c;
+    --accent: #7a5a1e;
+    --rule: #e3dccb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1c1b19;
+      --ink: #e8e4da;
+      --muted: #a39d90;
+      --accent: #d9b56c;
+      --rule: #3a372f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  /* As in the terminal: the title bar along the very top, the room's description and the map
+     side by side at the top, then the commands and replies, then the
+     command line. On a narrow screen the map sits above the description. */
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 19px/1.55 Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "header header" "room map" "main main" "footer footer";
+    max-width: 64rem;
+    margin: 0 auto;
+  }
+  header { grid-area: header; }
+  main { grid-area: main; }
+  footer { grid-area: footer; }
+  header, main, footer { width: 100%; padding: 0 1.25rem; }
+  /* The bar's color runs to both edges of the window, past the column. */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    margin-bottom: 0.75rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 0 0 100vmax var(--ink);
+    clip-path: inset(0 -100vmax);
+  }
+  h1 { font-size: 1.1rem; margin: 0; letter-spacing: 0.01em; }
+  #scores { margin: 0; font: 0.85rem/1.4 ui-monospace, Menlo, Consolas, monospace; display: flex; flex-wrap: wrap; gap: 0 2ch; }
+  #scores span { white-space: nowrap; }
+  #room, #map {
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    margin: 0 0 0 1.25rem;
+    padding: 0.5rem 1rem;
+  }
+  /* As tall as the map at least, and tall enough for paragraphs, while the replies keep a few lines. */
+  #room { grid-area: room; overflow-y: auto; max-height: max(40vh, 18rem, min(55vh, 100vh - 25rem)); }
+  #room h2 { margin: 0.25rem 0 0.4rem; font-size: 1.15rem; color: var(--accent); }
+  #room p { margin: 0 0 0.85rem; }
+  #room p:last-child { margin-bottom: 0.25rem; }
+  /* Stays at the foot of the box while the text scrolls behind it. */
+  #more {
+    position: sticky;
+    bottom: -0.5rem;
+    display: block;
+    width: calc(100% + 2rem);
+    margin: 0 -1rem -0.5rem;
+    padding: 0.2rem 1rem;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--accent);
+    font: 0.8rem/1.4 ui-monospace, Menlo, Consolas, monospace;
+    text-align: right;
+  }
+  #more[hidden] { display: none; }
+  #map { grid-area: map; margin-right: 1.25rem; display: flex; align-items: center; }
+  /* Lines closer than the letters are tall, so upright lines meet from row to row. */
+  #map pre { margin: 0; font: 17px/1.12 ui-monospace, Menlo, Consolas, monospace; }
+  .you { color: var(--accent); }
+  @media (max-width: 46rem) {
+    body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas: "header" "map" "room" "main" "footer";
+    }
+    #room, #map { margin: 0 1.25rem 0.5rem; }
+    #map { justify-content: center; }
+    #map pre { font-size: 13px; }
+    #room { max-height: 30vh; }
+  }
+  main { overflow-y: auto; padding-top: 0.5rem; padding-bottom: 1rem; }
+  #transcript p { margin: 0 0 0.35rem; }
+  .room-name { font-size: 1.05rem; margin: 1.25rem 0 0.25rem; color: var(--accent); }
+  .command {
+    margin-top: 1.1rem !important;
+    color: var(--muted);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+  }
+  footer { border-top: 1px solid var(--rule); padding-top: 0.75rem; padding-bottom: 1rem; }
+  form { display: flex; gap: 0.5rem; align-items: center; }
+  form[hidden] { display: none; }
+  label { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+  input {
+    flex: 1;
+    font: 16px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    padding: 0.55rem 0.7rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+  }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    font: inherit;
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+    cursor: pointer;
+  }
+  /* Reading about the game takes the whole page. */
+  .reading #room, .reading #map { display: none; }
+  #transcript .about { margin: 0.85rem 0; max-width: 42rem; }
+  /* In the page until the game replaces it, and out of sight for as long as that should take. */
+  .unsupported { animation: appear 0s 3s both; }
+  @keyframes appear { from { visibility: hidden; } }
+  .hint { color: var(--muted); font-size: 0.85rem; margin: 0.5rem 0 0; }
+</style>
+</head>
+<body>
+<header><h1>Dogen’s Big Walk</h1><p id="scores"></p></header>
+<section id="room" aria-live="polite"></section>
+<aside id="map" aria-label="Map"><pre></pre></aside>
+<main>
+  <div id="transcript" role="log" aria-live="polite"><p class="unsupported">The game didn’t start. It needs JavaScript, and Safari 17.2, Firefox 138 or Chrome 123, or later.</p></div>
+</main>
+<footer>
+  <form id="command-form" autocomplete="off">
+    <label for="command">&gt;</label>
+    <input id="command" name="command" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button type="submit">Go</button>
+  </form>
+  <button id="restart" type="button" hidden>Start a new walk</button>
+  <p class="hint">Type a command such as <code>look</code>, <code>take all</code>, <code>inventory</code> or <code>help</code>, then press Enter.</p>
+</footer>
+<!-- game modules -->
+</body>
+</html>

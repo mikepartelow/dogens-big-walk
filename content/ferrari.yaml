@@ -1,0 +1,51 @@
+# Bill at 005 Figwood Drive, who has locked himself out of his Ferrari. Edit
+# this file, then run `npm run play` or `npm run build` (or `npm run content`)
+# to regenerate content/generated/ferrari.json, which the game reads. The rules
+# are in game.ts.
+#
+# Mike, 2026-12-24: Bill is out there with a slim jim from the start of the walk.
+# The key comes from the neighbor at 014 (egg.yaml). Bill says thank you by
+# revving the engine, and Dogen freaks out. Once he's calm, fog comes in, and
+# that's the last quest (fog.yaml).
+#
+# item        the key.
+# room, side  where he is.
+# words       what the player can call him.
+# here        in the description, before and after he has his key.
+# listen      `listen` there, before and after.
+# examine     `look at` him, before and after, and at his slim jim.
+# give        the replies to giving him something.
+#   key       the key
+#   other     anything else. {item} is its name
+#   thanks    anything else, once he has the key
+#   tooFar    from across the street
+#   noKey     trying to open the car without the key, before and after
+# talk        talking to him, before and after.
+# chide       in place of the lines in poop.yaml, since he's outside.
+
+item: car key
+room: figwood005
+side: south
+words: [ bill, neighbor, neighbour, man, guy, owner ]
+here:
+  before: Bill is working a slim jim down the window of his own Ferrari. The Ferrari is winning.
+  after: Bill is sitting in his Ferrari with both hands on the wheel. He isn’t going anywhere. He just likes it.
+listen:
+  before: You hear metal scraping on metal, and then Bill, apologizing to the car.
+  after: The engine is off. Bill is making the noise himself.
+examine:
+  before: Bill has the look of a man who has been five minutes away from getting in for an hour.
+  after: Bill has never looked happier.
+  slimJim: It’s a long, flat strip of metal for opening car doors. It hasn’t opened this one.
+give:
+  key: You give Bill the key. He looks at it for a long time. Then he gets in, and he thanks you by revving the engine. He’s very grateful. They can hear how grateful he is on Lotus Lane. Dogen freaks out.
+  other: You offer Bill the {item}. “Will it open a car?” he says. You both look at it. You keep it.
+  thanks: “You’ve done enough,” Bill says.
+  tooFar: Bill and his Ferrari are across the street.
+  noKey:
+    before: “I’ve been trying that all morning,” Bill says.
+    after: Bill is already in there.
+talk:
+  before: “I’ve almost got it,” Bill says. “I had the key yesterday. I was over by the hedges, showing people the car.”
+  after: “Did you hear that?” Bill says. Everyone heard that.
+chide: Bill leans over from the Ferrari. “You’re not going to leave that there, are you?”

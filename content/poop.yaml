@@ -1,0 +1,115 @@
+# Dogen's poops, and what the neighbors say about them. Edit this file, then
+# run `npm run play` or `npm run build` (or `npm run content`) to regenerate
+# content/generated/poop.json, which the game reads. When each line shows is a
+# rule in game.ts. The poo bags and the hand sanitizer are in objects.yaml.
+#
+# first          he poops once he's spent this many turns on the streets and
+#                trail, rolled for each walk: at least, and at most.
+# second         how many more turns until he poops again, on the walks he does.
+# twice          the chance of a second one (Mike, 2026-12-23).
+# never          rooms on a road where he doesn't go. He never goes anywhere
+#                that isn't on a street or the trail.
+# made           when he poops.
+# here           the description while it lies on the player's side.
+# across         the same, from the other side. {road} is the road's name.
+# examine        `look at poop`.
+# pickUp         picking it up.
+#   done         the reply
+#   none         when there isn't one here
+#   tooFar       when it's on the other side. {road} as above.
+#   noBag        without a poo bag
+# bagFails       the chance that a bag splits while the player picks one up. It
+#                still gets picked up, but it's messy.
+# split          the reply when it does, instead of `done`,
+#   clean        then this with hand sanitizer in the inventory
+#   messy        or this without it
+# messyHand      in the inventory, while the player's hand is a mess.
+# sanitizer      the replies to `use sanitizer`: cleaning a messy hand,
+#                nothing to clean, and not having any.
+# fullBag        `look at` a full one.
+# indoors        trying to go inside with full bags, one or more (Mike,
+#                2026-12-24). It works again once they're in the garbage can,
+#                which is in objects.yaml.
+# throwAway      getting rid of them: one, many, with none to throw away, away
+#                from the garbage can, and anything that isn't a full poo bag.
+# homes          every house, by room and side of the road, and who lives there
+#                as the start of a sentence. Leave a poop outside one and they
+#                chide the player, once, on the way out.
+# chide          what they say, one picked at random. {who} is from `homes`.
+# elsewhere      where a poop lies, for rooms with no address of their own.
+# trail          the same, anywhere on the trail.
+# scold          going indoors with one still lying out there. {where} says
+#                where. It stops the player once, and going in anyway makes
+#                them a pariah: `pariah` in dogen.yaml. Or, with every quest
+#                done, the neighbors forgive them: `forgiven` there.
+# dislikesDogs   the one neighbor who can't stand dogs (Mike, 2026-12-23). They
+#                yell when he goes outside their house, which raises his mood
+#                by `mood`. Move them by changing room and side: it has to be
+#                one of `homes`. {who} is from there.
+
+first: [3, 8]
+second: [4, 8]
+twice: 0.6
+never: [street, drivewayMouth, stop, stopEast, bridge]
+
+made: Dogen stops and poops.
+here: Dogen’s poop is here on the ground.
+across: Dogen’s poop is on the other side of {road}.
+examine: It’s a poop, and it’s Dogen’s. That makes it yours.
+
+pickUp:
+  done: You pick up Dogen’s poop and tie the bag shut.
+  none: There’s nothing here to pick up.
+  tooFar: It’s on the other side of {road}.
+  noBag: You don’t have a poo bag.
+
+bagFails: 0.15
+split:
+  text: You pick up Dogen’s poop, and the bag splits. Now it’s on your hand.
+  clean: Good thing you brought the hand sanitizer. You use a lot of it.
+  messy: You have nothing to clean it off with.
+messyHand: One of your hands is a mess.
+sanitizer:
+  used: You use a lot of hand sanitizer. Your hand is clean again.
+  notNeeded: Your hands are clean.
+  none: You don’t have any hand sanitizer.
+
+fullBag: It’s tied shut, and still warm.
+indoors:
+  one: Ew, gross. You don’t want to go inside with a full poo bag.
+  many: Ew, gross. You don’t want to go inside with full poo bags.
+throwAway:
+  one: You drop the full poo bag in the garbage can and shut the lid.
+  many: You drop the full poo bags in the garbage can and shut the lid.
+  none: You don’t have a full poo bag to throw away.
+  noCan: There’s no garbage can here.
+  notThat: You’d better hang on to that.
+
+homes:
+  figwood003: { south: The neighbor at 003, north: The neighbor at 010 }
+  figwood005: { south: Bill, north: The neighbor at 012 }
+  figwood007: { south: Ellis, north: The neighbor at 014 }
+  figwood009: { south: The neighbor at 009, north: Michelle }
+  figwoodWest1: { north: Nora }
+  figwoodWest2: { north: The neighbor at 004 }
+  figwoodWest3: { north: Patti }
+  cornerYard: { east: Ruth }
+  lotusHill1: { west: The neighbor at 003, east: The neighbor at 004 }
+  lotusHill2: { west: Sana, east: The neighbor at 006 }
+  lotusHill3: { west: Howard, east: Avery }
+chide:
+  - '{who} calls from the house, “You’re not going to leave that there, are you?”'
+  - '{who} leans out of the front door. “I think you forgot something.”'
+  - '{who} taps on the window and points at the poop.'
+
+elsewhere:
+  cornerYardEnd: by the end of the corner yard on Lotus Lane
+trail: on the trail
+scoldMany: A neighbor steps in your way. “Your dog left poops {where}. Are you just going to leave them there?”
+scold: A neighbor steps in your way. “Your dog left a poop {where}. Are you just going to leave it there?”
+
+dislikesDogs:
+  room: figwood007
+  side: north
+  mood: 3
+  yell: '{who} throws open a window and yells, “Not in front of my house! Get that dog out of here!”'

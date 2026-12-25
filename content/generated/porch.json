@@ -1,0 +1,28 @@
+{
+  "treasures": {
+    "corner": [
+      "thank-you note",
+      "bag of dog treats"
+    ],
+    "chickens": [
+      "plate of cookies"
+    ],
+    "egg": [
+      "slice of cake",
+      "bowl of water"
+    ],
+    "ferrari": [
+      "earplugs"
+    ],
+    "fog": [
+      "mug"
+    ]
+  },
+  "seenFrom": [
+    "street",
+    "walkway",
+    "drivewayMouth",
+    "parkingSpace"
+  ],
+  "waiting": "Someone has left something on your front porch."
+}

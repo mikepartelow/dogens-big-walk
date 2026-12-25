@@ -1,0 +1,139 @@
+# The fog, the last quest. Edit this file, then run `npm run play` or `npm run
+# build` (or `npm run content`) to regenerate content/generated/fog.json, which
+# the game reads. The rules are in game.ts.
+#
+# Mike, 2026-12-24: once Bill has his key and Dogen has calmed down, fog comes in.
+# The map, the ways out and everything else the player has learned fall away, and
+# all that's left is trusting Dogen, who leads them the long way home. The game
+# never says any of that out loud. Nothing here has made him friendly: he still
+# doesn't like what he doesn't like.
+#
+# name      the heading while it lasts.
+# comes     as it comes in.
+# ahead     in the description, while Dogen is waiting to be followed.
+# lost      the replies to picking a direction, or crossing. It's free.
+# waits     the replies to waiting when Dogen isn't.
+# pull      the reply to pulling on the leash.
+# cantSee   the reply to anything that needs something out there.
+# notYet    following him before he sets off, outside the fog.
+# examine   `look at fog`, and the description before the first place.
+# listen    `listen` before the first place.
+# loop      the rooms he takes the player through, in order, so that the map
+#           has them all when the fog lifts. Each has to lead to the next.
+# places    what the player notices on the way, one for each time they follow
+#           him. They're in the order of the loop, which can skip some.
+#   room      where they really are
+#   arrive    in the replies, getting there
+#   here      in the description
+#   listen    `listen` there. {name} is the dog on the corner who gets yelled at
+#   holds     (optional) Dogen stands still, and only waiting helps:
+#     doing     in the description meanwhile
+#     wont      the reply to anything else the player tries
+#     lines     one for each turn of waiting. After the last he's ready
+#   bin       (optional) true where there's a garbage can within reach
+# bin       at the garbage can with full poo bags. {bags} says how many.
+#   ask       the question
+#   yes, no   the replies to answering it
+#   still     in the description, and following Dogen, until there is an answer
+#   roll      in the description, for the roll of poo bags
+#   things    `look at` what's there
+# lifts     at the foot of the walkway, the end.
+
+name: Fog
+comes: >-
+  By the time Dogen is calm again, fog has come up off the creek. First you can’t see the end of the street. Then you can’t see the street. Then the leash goes tight. Dogen is out ahead, looking back at you.
+ahead: The leash is tight. Dogen is out ahead, looking back at you.
+lost:
+  - You take a few steps. It could be road, and it could be ditch. You come back to where the leash is.
+  - You pick a direction. The fog has the same one everywhere. You come back to Dogen.
+  - You’re sure it’s this way. Then you aren’t. Dogen is still there.
+waits:
+  - You wait. The fog doesn’t mind. Dogen looks back at you.
+  - You wait a moment. Dogen waits with you.
+pull: You pull on the leash. Dogen doesn’t pull back. He just doesn’t think it’s that way.
+cantSee: You can’t see anything out there. There’s you, and there’s Dogen.
+notYet: Dogen looks back at you. He’s waiting to see where you’re going.
+examine: You look at the fog. There’s a lot of it.
+listen: Somewhere in the fog, Bill is making the noise of an engine.
+
+loop: [ figwood005, figwood007, figwood009, stop, bridge, lotusHill1, lotusHill2, lotusHill3, culDeSac, ridgeSteps, ridge, ridgeClearing, ridgeLog, trailBend, uphillTrail, plank, preserveEntrance, figwoodWest3, figwoodWest2, figwoodWest1, street ]
+places:
+  - room: figwood007
+    arrive: You follow Dogen. Home is two doors down, the other way. Dogen doesn’t go the other way.
+    here: You can’t see your own shoes. Somewhere close by, a lemon cake is in the oven.
+    listen: Behind you, a trumpet gets to the end of the fourth bar, and starts over.
+  - room: figwood009
+    arrive: You follow Dogen along something that turns out to be a fence.
+    here: On the other side of the fence, something very big is chewing, slowly, without a care in the world.
+    listen: “Who’s a good boy, {name}?” says a man in the fog. He doesn’t yell it. It’s like he’s really asking.
+  - room: stop
+    arrive: Dogen stiffens. He takes you across the road, all the way to the other side, and stands still.
+    here: You can’t see what he’s heard. You can’t hear it, either.
+    listen: Nothing. Then, not quite nothing.
+    holds:
+      doing: Dogen is standing very still.
+      wont: Dogen isn’t going anywhere yet. Neither are you.
+      lines:
+        - Heavy paws go by, with a jingle of tags, right where you were standing. Dogen doesn’t like it. He stays with you.
+        - The jingling gets smaller, and then it’s gone. Dogen looks back at you. The leash goes tight again.
+  - room: bridge
+    arrive: The road turns to boards under your feet. Dogen stops.
+    here: There’s water moving somewhere below you. You know where you are. So does Dogen. It’s that board.
+    listen: The creek goes by underneath. The board isn’t saying anything yet.
+    holds:
+      doing: Dogen is looking at the squeaky board.
+      wont: Dogen is still making up his mind about the board.
+      lines:
+        - Dogen puts one paw on the board, and then another. It squeaks. He stays where he is.
+        - Dogen doesn’t love it. He walks across it anyway, and looks back to see if you’re coming.
+  - room: lotusHill2
+    arrive: You step on the board, too. It squeaks for you just the same. The road tips uphill.
+    here: A row of mugs goes by at the edge of the road, and behind it, the shape of a person. The shape raises one hand. You raise yours.
+    listen: Two rabbits are chewing. They don’t stop when you get close.
+  - room: culDeSac
+    arrive: You follow Dogen up the hill until there isn’t any more of it.
+    here: The pavement opens out, and there’s nothing on any side of you. Somewhere overhead, a basketball net is dripping.
+    listen: A drip. You wait for the next one. A drip.
+  - room: ridgeSteps
+    arrive: The pavement turns to dirt, and the dirt turns to steps. Dogen stops on each one until you’ve found it.
+    here: No two of the steps are the same height. You don’t have to know that. Dogen does.
+    listen: You can hear Dogen’s feet, and then yours.
+  - room: ridge
+    arrive: You follow Dogen onto the narrow part of the trail.
+    here: There’s no room to cross here, and no way to see who’s coming. You notice that you aren’t looking.
+    listen: Nobody’s coming. Or somebody is. Dogen will know.
+  - room: ridgeClearing
+    arrive: You follow Dogen along the ridge.
+    here: On a clear day you can see your own roof from here. Today you can see Dogen.
+    listen: It’s very quiet. It might have been this quiet the whole time.
+  - room: uphillTrail
+    arrive: The trail turns, and starts down. You find out a moment after Dogen does.
+    here: You can’t tell where the trail ends and the fog begins. It doesn’t seem to matter which one you’re walking on.
+    listen: The creek is getting closer, or you are.
+  - room: plank
+    arrive: Dogen goes over the plank first, and you go over it after him. On the other side he stops beside something, and your hand finds the lid of a garbage can.
+    here: You’re standing next to a garbage can. It’s the most solid thing for miles.
+    listen: The creek is behind you now.
+    bin: true
+  - room: preserveEntrance
+    arrive: Dogen comes to where the trail carries on south. He turns toward home.
+    here: You didn’t have to ask him.
+    listen: Your feet, his feet, the leash.
+  - room: figwoodWest3
+    arrive: The dirt turns back into road.
+    here: “Is that Dogen?” says Patti’s voice, from about where her garden would be. “It is,” you say.
+    listen: Garden shears. A pause. Garden shears.
+
+bin:
+  ask: You’re carrying {bags}. You could lighten your load. Do you want to throw them away?
+  askOne: You’re carrying a full poo bag. You could lighten your load. Do you want to throw it away?
+  yes: You put it all in the garbage can and shut the lid. You’d gotten used to carrying that.
+  no: You hang on to it all. Dogen doesn’t see why, but he’s ready when you are.
+  still: Dogen hasn’t moved. He’s next to the garbage can.
+  roll: There’s a post with a roll of poo bags on it.
+  things:
+    can: You can’t see it, but the lid shuts tight. You can tell.
+    dispenser: You can feel the end of the roll sticking out of the bottom.
+
+lifts: >-
+  You follow Dogen. The fog lifts all at once. There’s the sun, and there’s Figwood Drive, all of it, right where you left it, and you’re standing at the foot of your own walkway. Up the street, a trumpet gets to the end of the fourth bar. Then it plays the fifth.

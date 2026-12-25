@@ -1,0 +1,29 @@
+# What the neighborhood leaves on the front porch after a good deed. Edit this
+# file, then run `npm run play` or `npm run build` (or `npm run content`) to
+# regenerate content/generated/porch.json, which the game reads.
+#
+# Each quest leaves something of its own (Mike, 2026-12-24). That's the only sign
+# that a good deed was one: it's never scored and never in the title bar.
+#
+# treasures  for each quest, what turns up on the porch as soon as it's done, to
+#            be found on the way home. Each thing is under `portable` in
+#            objects.yaml, marked porchTreasure. To add a quest, list its things
+#            here and call leaveOnPorch with its name in game.ts.
+#   corner    the big dogs at 009 have their toy back
+#   chickens  the chickens at 001 Lotus Lane are back in their coop
+#   egg       the neighbor at 014 has his egg
+#   ferrari   Bill has his car key
+#   fog       Dogen has led the player home through the fog
+#            Doing all of them is also what tires Dogen out (dogen.yaml).
+#            Finding them cheers the player up, by `porchTreasure` in player.yaml.
+# waiting    the description from the rooms in `seenFrom` while anything is still
+#            on the porch, for a player who comes home by the garage.
+
+treasures:
+  corner: [ thank-you note, bag of dog treats ]
+  chickens: [ plate of cookies ]
+  egg: [ slice of cake, bowl of water ]
+  ferrari: [ earplugs ]
+  fog: [ mug ]
+seenFrom: [ street, walkway, drivewayMouth, parkingSpace ]
+waiting: Someone has left something on your front porch.

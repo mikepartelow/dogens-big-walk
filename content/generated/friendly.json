@@ -1,0 +1,29 @@
+{
+  "after": [
+    5,
+    14
+  ],
+  "starts": "Far off to the {way}, someone calls out, “He’s friendly!”",
+  "coming": "A Samoyed is galloping straight at you from the {way}, with no leash and nobody anywhere near it.",
+  "across": "The Samoyed changes sides without slowing down.",
+  "caught": "You’re not fast enough. The Samoyed gets there first.",
+  "arrives": "The Samoyed bounds right up. Dogen hates it, and barks at it quite viciously. The Samoyed stops in its tracks. “He’s friendly!” calls the owner.",
+  "averted": "The Samoyed bounds right up, but Dogen looks back at you instead. “See? He’s friendly!” calls the owner.",
+  "here": "The Samoyed is standing just out of Dogen’s reach, thinking it over. Its owner is a small shape waving, far to the {way}.",
+  "calls": [
+    "“He just wants to say hi!” calls the owner, from just as far away.",
+    "“He’s never done this before!” calls the owner.",
+    "“They’ll work it out!” calls the owner."
+  ],
+  "leaves": "The Samoyed decides it doesn’t need a new friend today after all, and trots off to the {way}.",
+  "answers": [
+    "You call out that yours isn’t. “It’s okay!” the owner calls back. “He’s friendly!”",
+    "You call out again. The owner waves. “Friendly!”",
+    "You call out, louder. “Don’t worry!” calls the owner. “He loves other dogs!”"
+  ],
+  "ignores": "The Samoyed has eyes only for Dogen.",
+  "listen": "“He’s friendly!” someone calls, far to the {way}.",
+  "detail": "The Samoyed is a big white cloud with a smile on it. It has a collar with nothing attached.",
+  "owner": "The owner is too far off to make out, except for the waving. There’s a leash in the hand that’s waving.",
+  "mark": "d"
+}

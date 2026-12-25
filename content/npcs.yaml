@@ -1,0 +1,294 @@
+# Who else is out in the neighborhood: dogs with their walkers, people, and a
+# wild turkey. Edit this file, then run `npm run play` or `npm run build` (or
+# `npm run content`) to regenerate content/generated/npcs.json, which the game
+# reads.
+#
+# Each walk draws 1 to 3 from `kinds` that Dogen freaks out about, and then ones
+# he ignores until `out` are out. There's always at least one he ignores.
+# Each gets one of the `routes`, a place on it to start, and a direction. They
+# go one stop each time the player walks or waits, back and forth along the
+# route. How they move, how the game makes sure the player meets one that
+# matters, and how it keeps two of those from coming at once are rules in
+# game.ts.
+#
+# out          how many are out on each walk, 2 or more. A walk with that many
+#              freakouts has one more, for the one he ignores.
+# freakouts    how many of them Dogen freaks out about, and how often each count
+#              comes up, next to the others. Three is rare (Mike, 2026-12-22).
+# hats         one is picked when the walk begins, and fills in {hat} below.
+# kinds
+#   reaction   what Dogen does when they're in the same spot on the same side:
+#              freakout or ignore. The lists are Mike's, so ask before adding
+#              to them. Nothing the player reads from a distance gives it away.
+#   who        what the player reads, starting with a or an.
+#   walker     true for a dog on a leash, with someone at the other end.
+#   mark       how they show on the map: d for a dog, p for a person, t for the
+#              turkey.
+#   weight     (optional, 1 without it) how often they're drawn, next to the
+#              others with the same reaction.
+#   routes     (optional) the only routes they take. Wheels stay on the street.
+#   words      (optional) more names for `examine`.
+#   detail     what `examine` shows.
+# routes       each one lists the rooms in order, next door to each other.
+#              Keep to roads, the trail and the places that join them. Leave
+#              out dead ends, like the chicken coop: that's where the player
+#              can always go to be left alone.
+#   before     (optional) the direction they carry on in past the first room
+#   after      or the last one, out of the neighborhood. Without it they turn
+#              around there. Coming down from the plank, they carry on south,
+#              so the player can always step east out of the way.
+# awayTurns    how many turns they're gone before they come back.
+# calmingTurns how many of the player's turns go to calming Dogen after he
+#              freaks out.
+# calming      what the player reads on each of those turns, by how many are
+#              left, counting this one: 1 is the last. List as many lines as
+#              you like for each, and one is picked at random. The highest
+#              count listed also covers any above it.
+# arriving     what the player reads when they're about to come back, by the
+#              direction they come from.
+# text         everything else the player reads. {who} is the kind's `who`,
+#              along with the walker, {are} is “is” or “are” to match, and
+#              {the} is `who` with “the”. {where} is one of `where`, with its
+#              direction filled in, and {motion} one of `motion`. `ignored`
+#              comes after whatever Dogen is doing, and it's `ignoredToo` when
+#              the sentence before starts with his name.
+
+out: 3
+
+freakouts:
+  1: 45
+  2: 45
+  3: 10
+
+hats:
+  - a floppy boonie hat
+  - a cowboy hat
+  - a wide straw hat
+  - a wide-brimmed safari hat
+  - a wide-brimmed ranger hat
+
+kinds:
+  # Dogen freaks out about these.
+  tallMan:
+    reaction: freakout
+    who: a tall man in {hat}
+    mark: p
+    detail: He’s very tall, and he’s wearing {hat}. The brim keeps his whole face in the shade.
+  oldWoman:
+    reaction: freakout
+    who: an old woman with a cane
+    mark: p
+    detail: She’s taking her time. The cane taps the ground at every other step.
+  skateboarder:
+    reaction: freakout
+    who: a kid on a skateboard
+    mark: p
+    routes: [ street ]
+    detail: The kid pushes off, rolls, and pushes off again. The wheels rattle over every crack.
+  husky:
+    reaction: freakout
+    who: a husky
+    walker: true
+    mark: d
+    detail: The husky has pale eyes and a tail that curls over its back.
+  germanShepherd:
+    reaction: freakout
+    who: a German shepherd
+    walker: true
+    mark: d
+    words: [ shepherd ]
+    detail: The German shepherd is black and tan, with its ears straight up.
+  corgi:
+    reaction: freakout
+    who: a corgi
+    walker: true
+    mark: d
+    detail: The corgi has very short legs and very large ears.
+  largePoodle:
+    reaction: freakout
+    who: a large poodle
+    walker: true
+    mark: d
+    detail: The poodle is tall and curly, and has a spring in its step.
+  aussie:
+    reaction: freakout
+    who: an Australian shepherd
+    walker: true
+    mark: d
+    words: [ aussie ]
+    detail: The Australian shepherd has a speckled gray coat and hardly any tail.
+
+  # He ignores these. The last three look like dogs he'd freak out about, so
+  # they turn up less often.
+  chihuahua:
+    reaction: ignore
+    who: a chihuahua
+    walker: true
+    mark: d
+    weight: 2
+    detail: The chihuahua takes about ten steps for each one of its walker’s.
+  smallPoodle:
+    reaction: ignore
+    who: a small poodle
+    walker: true
+    mark: d
+    weight: 2
+    detail: The poodle is curly and about the size of a loaf of bread.
+  yorkie:
+    reaction: ignore
+    who: a Yorkshire terrier
+    walker: true
+    mark: d
+    weight: 2
+    words: [ yorkie ]
+    detail: The Yorkshire terrier has a bow holding the hair out of its eyes.
+  cairnTerrier:
+    reaction: ignore
+    who: a cairn terrier
+    walker: true
+    mark: d
+    weight: 2
+    detail: The cairn terrier is small and scruffy, and stops to smell everything.
+  pug:
+    reaction: ignore
+    who: a pug
+    walker: true
+    mark: d
+    weight: 2
+    detail: You can hear the pug breathing.
+  dachshund:
+    reaction: ignore
+    who: a dachshund
+    walker: true
+    mark: d
+    weight: 2
+    detail: The dachshund is long, low and serious.
+  maltese:
+    reaction: ignore
+    who: a Maltese
+    walker: true
+    mark: d
+    weight: 2
+    detail: The Maltese is small, white and freshly brushed.
+  shihTzu:
+    reaction: ignore
+    who: a Shih Tzu
+    walker: true
+    mark: d
+    weight: 2
+    detail: The Shih Tzu’s coat nearly reaches the ground, so it seems to glide.
+  cyclist:
+    reaction: ignore
+    who: a kid on a bike
+    mark: p
+    weight: 4
+    routes: [ street ]
+    words: [ bicycle ]
+    detail: The kid is riding slowly and weaving a little. There’s a bell on the handlebars.
+  turkey:
+    reaction: ignore
+    who: a wild turkey
+    mark: t
+    weight: 4
+    detail: The turkey is bigger than you’d expect. It walks like it owns the place.
+  blackLab:
+    reaction: ignore
+    who: a black lab
+    walker: true
+    mark: d
+    words: [ labrador ]
+    detail: The black lab is big and glossy, and its whole back half wags.
+  malinois:
+    reaction: ignore
+    who: a Malinois
+    walker: true
+    mark: d
+    detail: The Malinois is lean and tan, with a black face.
+  mexicanHairless:
+    reaction: ignore
+    who: a Mexican hairless
+    walker: true
+    mark: d
+    words: [ xolo ]
+    detail: The Mexican hairless is slate gray and bald, apart from a tuft between its ears.
+
+awayTurns: 4
+
+calmingTurns: 2
+calming:
+  4:
+    - Dogen is completely freaking out. You hold on to the leash and keep your voice low.
+    - Dogen can’t hear you yet. You stay with him.
+  3:
+    - Dogen is still freaking out. You say his name, and then you say it again.
+    - Dogen is still wound up. You take a slow breath, for both of you.
+  2:
+    - Dogen is still freaking out. You calm him.
+    - Dogen is still upset. You stand still and wait with him.
+  1:
+    - Dogen is starting to settle. You give him one more moment.
+    - Dogen looks at you. You’re almost ready to go.
+
+routes:
+  trail:
+    rooms:
+      - preserveEntrance
+      - plank
+      - uphillTrail
+      - trailBend
+      - ridgeLog
+      - ridgeClearing
+      - ridge
+      - ridgeSteps
+      - culDeSac
+      - lotusHill3
+      - lotusHill2
+      - lotusHill1
+      - bridge
+      - stop
+      - cornerYard
+      - cornerYardEnd
+    before: south
+  street:
+    rooms:
+      - preserveEntrance
+      - figwoodWest3
+      - figwoodWest2
+      - figwoodWest1
+      - street
+      - drivewayMouth
+      - figwood003
+      - figwood005
+      - figwood007
+      - figwood009
+      - stop
+      - stopEast
+    before: south
+    after: east
+
+arriving:
+  south: "{who} {are} about to come up the trail from the south."
+  east: "{who} {are} about to come along Figwood Drive from the east."
+
+text:
+  near: "{who} {are} {where}, {motion}."
+  where:
+    one: just {direction}
+    two: far to the {direction}
+    corner: around the corner to the {direction}
+  motion:
+    yourSide: coming toward you on your side
+    otherSide: coming toward you on the other side
+    noSides: coming toward you, and there’s nowhere to cross here
+    closer: coming closer
+    passing: going by
+    away: heading away
+  acrossFromYou: "{who} {are} going by on the other side."
+  waiting: "{who} {are} on the other side, stuck behind a parked car and waiting for you to move on."
+  besideYou: "{who} {are} right beside you."
+  gone: "{the} is out of sight."
+  tooClose: "{the} is too close. Dogen freaks out."
+  averted: "{the} is too close, but Dogen looks back at you instead."
+  ignored: Dogen ignores {the}.
+  ignoredToo: He ignores {the}.
+  staySafe: "{the} is on that side. You stay where you are."

@@ -1,0 +1,103 @@
+# Who and what the player might see along the walk. Edit this file, then run
+# `npm run play` or `npm run build` (or `npm run content`) to regenerate
+# content/generated/sightings.json, which the game reads.
+#
+# Everything here is chosen once, when a walk starts, so a return visit shows
+# the same thing. The choices are rolled in the order this file lists them,
+# so reordering entries or adding one changes what a given seed shows.
+#
+# neighbors    occasional household sightings. Each one appears in `room`
+#              when a roll comes in under `chance`, a number from 0 to 1
+#              (0.4 means 40% of walks). A room can have more than one.
+#              `examine` (optional) names the people and things in the
+#              sighting the player can examine, each with what it shows.
+#              `lungeFrom` (optional) is for a lizard: when Dogen gets to that
+#              side of the road he lunges at it, and it's gone.
+# wildlife     one animal from `daytime` appears at one of the `stops`, both
+#              picked evenly. List only stops on the preserve trail, so a full
+#              crossing in either direction always passes the sighting.
+# trumpet, rabbits, squeakyBoard
+#              text for rules that stay in game.ts: Theo's practice at 010
+#              (`listen` there), the rabbits at 006 Lotus Lane (`wait` there)
+#              and the squeaky board on the west side of the wooden bridge
+#              (walk the bridge on that side). Their chances and rooms are
+#              part of those rules. The three big dogs on the corner are in
+#              corner.yaml. trumpet's `examine` works like a
+#              neighbor's, while Theo is practicing.
+
+neighbors:
+  - room: figwoodWest3
+    chance: 0.65
+    text: Patti is out front gardening, brushing soil from her gloves.
+    examine:
+      patti: Patti has a flat of seedlings at her knees and a trowel in her apron pocket.
+  - room: figwood003
+    chance: 0.4
+    text: A handwritten recommendation is tucked behind the library glass.
+    examine:
+      handwritten recommendation: The card says FOR A RAINY DAY in neat capitals, with an arrow pointing at a thick paperback.
+  - room: figwoodWest1
+    chance: 0.25
+    text: Nora comes up the path with groceries and yelps as the sprinkler catches her.
+    examine:
+      nora: Nora is laughing and dripping, holding the grocery bags up out of the spray.
+  - room: figwood007
+    chance: 0.4
+    text: A crooked birdhouse sits at the curb at 007 with a FREE sign.
+    examine:
+      birdhouse: The birdhouse leans to one side. Someone painted its roof red, then stopped halfway.
+  - room: street
+    chance: 0.5
+    text: A lizard is sunning itself on the wall at 008.
+    lungeFrom: north
+    examine:
+      lizard: The lizard holds perfectly still on the warm stone. Only its throat moves.
+  - room: cornerYard
+    chance: 0.4
+    text: Ruth is reading a book on the porch swing, enjoying the quiet.
+    examine:
+      ruth: Ruth turns a page without looking up.
+  - room: lotusHill1
+    chance: 0.5
+    text: Sparrows splash in the bowl at 004.
+    examine:
+      sparrows: The sparrows take turns ducking into the water and shaking it off.
+  - room: lotusHill2
+    chance: 0.4
+    text: Sana has set a shelf of mugs by the road at 005. One reads GOOD DOG on both sides.
+    examine:
+      mugs: The mugs are speckled blue and brown. The GOOD DOG one has a paw print glazed on the bottom.
+  - room: lotusHill3
+    chance: 0.4
+    text: Howard waves from the bench at 007.
+    examine:
+      howard: Howard has a thermos beside him and seems in no hurry to go anywhere.
+  - room: lotusHill3
+    chance: 0.3
+    text: At 008, Avery is scraping mud off their hiking boots.
+    examine:
+      avery: Avery’s boots are caked to the ankle. The trail must be muddy somewhere.
+
+wildlife:
+  stops: [ preserveEntrance, plank, uphillTrail, trailBend, ridge ]
+  daytime:
+    - A coyote slips through a gap in the brush and vanishes down the slope.
+    - You hear a twig snap. A deer lifts its head above the brush.
+    - A squirrel scrambles up a trunk, rattling the bark.
+    - A cottontail rabbit darts across the path.
+    - A scrub-jay calls sharply from a branch overhead.
+    - A butterfly flickers past and settles on a leaf.
+    - A dragonfly hovers over the brush beside the trail.
+
+trumpet:
+  practicing: Theo is practicing at 010, playing the same four trumpet bars over and over. You can listen for what comes next.
+  examine:
+    theo: Through the front window at 010 you can see Theo at a music stand, frowning at the page.
+    trumpet: The trumpet flashes in the sun every time Theo lifts it.
+
+rabbits:
+  still: Both rabbits at 006 go still as you approach. You can wait here.
+  settled: Both rabbits at 006 are chewing again.
+
+squeakyBoard:
+  squeak: Halfway across, a board on the west side of the bridge lets out a loud squeak. Dogen startles.

@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1145" viewBox="0 0 1060 1145" role="img" aria-labelledby="title desc">
+  <title id="title">001 Figwood Drive and the preserve loop</title>
+  <desc id="desc">Figwood Drive ends at the preserve on the west, where the trail runs north to the ridge and south, a way Dogen refuses to go. On the east it meets Lotus Lane at a four-way stop beside 009 and continues east past Lotus Lane, a stretch Dogen refuses to walk. Five houses face eight across the street, including three extra houses toward the preserve. North of the stop, a wooden bridge crosses the creek, with a squeaky board on its west side, and Lotus Lane climbs past three house pairs to a cul-de-sac. The ridge trail connects the cul-de-sac to the preserve entrance, past wooden steps, an overlook, a clearing, a fallen log, the trail bend and the plank crossing, making a loop in either direction. South of the stop, the lane passes the long corner yard and an opposite house, then ends at 001 Lotus Lane and its chicken coop. The driveway at 001 Figwood Drive is on the house’s east side. An address key below the map lists household landmarks and occasional street sightings.</desc>
+  <defs>
+    <path id="house" d="M-24 0 0-16 24 0V24H-24Z" stroke="#658075" stroke-width="1.6" stroke-linejoin="round"/>
+    <path id="lotus" d="M831 785V410C831 307 759 220 725 139" fill="none"/>
+    <style>
+      text {font-family:Helvetica,Arial,sans-serif;fill:#203934}
+      .note {font-size:15px;fill:#50675e}
+      .leader {fill:none;stroke:#84948b;stroke-width:1.5}
+      .street-label {fill:#fff;font-size:17px}
+    </style>
+  </defs>
+  <rect width="1060" height="1145" fill="#f8f5ed"/>
+  <text x="36" y="38" font-size="14" letter-spacing="2">DOGEN’S BIG WALK</text>
+  <text x="35" y="85" style="font:43px Georgia,serif">001 Figwood Drive</text>
+  <text x="1024" y="80" text-anchor="end" class="note">Facing out from the front porch · not to scale</text>
+
+  <!-- The preserve extends beyond both sides of the trail. -->
+  <path d="M30 398C12 323 34 216 74 171S177 157 220 144S312 111 370 127S466 153 514 128S648 96 718 107L687 138Q624 195 711 248L765 398Z" fill="#e2ead7"/>
+  <path d="M30 397H131L149 518V572H30Z" fill="#d7e3cc"/>
+  <path d="M30 572H382L367 648H30Z" fill="#c3d4b7"/>
+  <text x="236" y="248" style="font:29px Georgia,serif">Figwood Open Space Preserve</text>
+  <text x="237" y="275" class="note">Stay on the trail</text>
+
+  <g stroke="#435458" fill="none" stroke-width="52">
+    <path d="M149 546H1060"/>
+    <use href="#lotus"/>
+  </g>
+  <g stroke="#d3dbd3" fill="none" stroke-width="2" stroke-dasharray="13 11">
+    <path d="M161 546H530M682 546H785M992 546H1060"/>
+    <use href="#lotus"/>
+  </g>
+  <circle cx="725" cy="139" r="38" fill="#435458"/>
+  <!-- The basketball hoop at the far curb. -->
+  <path d="M714 106h22v13h-22Z" fill="#fffdf5" stroke="#80694d" stroke-width="1.2"/>
+  <path d="M719 119h12l-3 9h-6Z" fill="none" stroke="#fffdf5" stroke-width="1.5"/>
+  <text data-rooms="culDeSac" x="818" y="141" class="note">Cul-de-sac</text>
+  <text x="606" y="552" text-anchor="middle" class="street-label">Figwood Drive</text>
+  <text x="837" y="718" transform="rotate(-90 837 718)" text-anchor="middle" class="street-label" style="paint-order:stroke;stroke:#435458;stroke-width:9px">Lotus Lane</text>
+
+  <path d="M149 544C67 539 50 500 68 455S87 427 77 398S49 336 76 292S72 209 125 199S237 203 300 177S391 186 451 183S523 151 578 159S642 163 689 139" fill="none" stroke="#956d48" stroke-width="5" stroke-dasharray="8 4" stroke-linecap="round"/>
+  <!-- The trail carries on south from the entrance. Dogen refuses to go that way. -->
+  <path d="M74 514C48 535 39 560 39 648" fill="none" stroke="#956d48" stroke-width="5" stroke-dasharray="8 4" stroke-linecap="round"/>
+  <g fill="#f8f5ed" stroke="#956d48" stroke-width="2">
+    <circle cx="76" cy="292" r="5"/>
+    <circle cx="125" cy="199" r="5"/>
+    <circle cx="237" cy="195" r="5"/>
+    <circle cx="427" cy="184" r="5"/>
+    <circle cx="527" cy="162" r="5"/>
+    <circle cx="631" cy="161" r="5"/>
+  </g>
+  <text data-rooms="uphillTrail" x="115" y="297" class="note">Uphill trail</text>
+  <text data-rooms="trailBend" x="118" y="228" class="note">Trail bend</text>
+  <text data-rooms="ridgeLog" x="237" y="181" text-anchor="middle" class="note">Fallen log</text>
+  <text data-rooms="ridgeClearing" x="427" y="208" text-anchor="middle" class="note">Ridge clearing</text>
+  <text data-rooms="ridge" x="556" y="192" text-anchor="middle" class="note">Ridge overlook</text>
+  <text data-rooms="ridgeSteps" x="622" y="144" text-anchor="middle" class="note">Wooden steps</text>
+
+  <path d="M49 397h56" fill="none" stroke="#8b8e88" stroke-width="20"/>
+  <path d="M30 396C165 407 197 384 316 397S495 409 565 397S742 400 814 397S934 390 1027 403" fill="none" stroke="#79aab6" stroke-width="9" stroke-linecap="round"/>
+  <text x="383" y="376" class="note">Creek behind the houses</text>
+  <path d="M73 378h10v39H73Z" fill="#b68f62" stroke="#745739" stroke-width="2" transform="rotate(-7 78 398)"/>
+  <text data-rooms="plank" x="129" y="347" class="note">Old plank crossing</text>
+  <text x="129" y="368" class="note">Concrete drainage ditch beneath</text>
+  <path d="M123 365l-39 22" class="leader"/>
+  <rect x="800" y="379" width="61" height="36" fill="#c6a079" stroke="#84664e" stroke-width="2"/>
+  <path d="M802 388h57m-57 9h57m-57 9h57" stroke="#987953" fill="none"/>
+  <text data-rooms="bridge" x="878" y="383" class="note">Wooden bridge</text>
+  <path d="M803 389v16" stroke="#c0532f" stroke-width="4" stroke-linecap="round"/>
+  <text x="790" y="436" text-anchor="end" class="note">Squeaky board · west side</text>
+  <path d="M792 428l9-19" class="leader"/>
+
+  <g id="hill-houses" fill="#ecdfc8">
+    <use href="#house" x="765" y="336"/>
+    <use href="#house" x="728" y="268"/>
+    <use href="#house" x="670" y="198"/>
+  </g>
+  <g id="opposing-hill-houses" fill="#dfe6d8">
+    <use href="#house" x="887" y="336"/>
+    <use href="#house" x="872" y="268"/>
+    <use href="#house" x="836" y="198"/>
+  </g>
+  <g id="lotus-hill-addresses" font-size="14" text-anchor="middle">
+    <text data-rooms="lotusHill1" x="765" y="353">003</text>
+    <text x="887" y="353">004</text>
+    <text data-rooms="lotusHill2" x="728" y="285">005</text>
+    <text x="872" y="285">006</text>
+    <text data-rooms="lotusHill3" x="670" y="215">007</text>
+    <text x="836" y="215">008</text>
+  </g>
+
+  <text x="265" y="440" text-anchor="middle" class="note">Three houses toward the preserve</text>
+  <path d="M163 456v-7h208v7" class="leader"/>
+  <g id="opposite-side" fill="#dfe6d8">
+    <use href="#house" x="184" y="480"/>
+    <use href="#house" x="265" y="480"/>
+    <use href="#house" x="346" y="480"/>
+    <use href="#house" x="427" y="480"/>
+    <use href="#house" x="508" y="480"/>
+    <use href="#house" x="589" y="480"/>
+    <use href="#house" x="670" y="480"/>
+    <use href="#house" x="751" y="480"/>
+  </g>
+  <g class="note" text-anchor="middle">
+    <text data-rooms="figwoodWest3" x="184" y="497">002</text>
+    <text data-rooms="figwoodWest2" x="265" y="497">004</text>
+    <text data-rooms="figwoodWest1" x="346" y="497">006</text>
+    <text x="427" y="497">008</text>
+    <text x="508" y="497">010</text>
+    <text x="589" y="497">012</text>
+    <text x="670" y="497">014</text>
+    <text x="751" y="497">016</text>
+  </g>
+  <text data-rooms="preserveEntrance" x="60" y="594" class="note">Trail entrance</text>
+  <text x="60" y="616" class="note">Dense foliage and poison ivy</text>
+  <text x="60" y="637" class="note">Impassable preserve land</text>
+  <text x="30" y="668" class="note">Dogen refuses to go south</text>
+
+  <rect data-rooms="cornerYard cornerYardEnd" x="716" y="577" width="86" height="183" rx="5" fill="#dce7d5" stroke="#94aa8e"/>
+  <!-- 001's driveway, with the Camry in the near space. -->
+  <path d="M454 572h27v52h-27Z" fill="#d3d8d2"/>
+  <rect x="456.5" y="586" width="10" height="21" rx="3.5" fill="#fffdf5" stroke="#435458" stroke-width="1.2"/>
+  <path d="M458.5 592h6M458.5 601h6" stroke="#435458" stroke-width="1.2"/>
+  <g id="odd-side" fill="#ecdfc8">
+    <use href="#house" x="427" y="600"/>
+    <use href="#house" x="508" y="600"/>
+    <use href="#house" x="589" y="600"/>
+    <use href="#house" x="670" y="600"/>
+    <use href="#house" x="751" y="600"/>
+  </g>
+  <g font-size="17" font-weight="bold" text-anchor="middle">
+    <text data-rooms="street" x="427" y="649">001</text>
+    <text data-rooms="figwood003" x="508" y="649">003</text>
+    <text data-rooms="figwood005" x="589" y="649">005</text>
+    <text data-rooms="figwood007" x="670" y="649">007</text>
+    <text data-rooms="figwood009" x="751" y="649">009</text>
+  </g>
+  <text x="427" y="672" text-anchor="middle" class="note">Dogen’s house</text>
+  <text x="589" y="672" text-anchor="middle" class="note">Bill</text>
+  <text x="701" y="707" text-anchor="end" class="note">Fenced yard · three large dogs</text>
+  <path d="M707 702h23" class="leader"/>
+  <use href="#house" x="903" y="666" fill="#dfe6d8"/>
+  <text x="903" y="683" text-anchor="middle" font-size="14">002</text>
+  <text x="878" y="714" class="note">House opposite the</text>
+  <text x="878" y="735" class="note">corner yard</text>
+
+  <path d="M795 534v24" stroke="#f8f5ed" stroke-width="3"/>
+  <path d="M867 534v24" stroke="#f8f5ed" stroke-width="3"/>
+  <text data-rooms="stop" x="878" y="500" font-size="17" font-weight="bold">Four-way stop</text>
+  <text x="935" y="552" text-anchor="middle" class="street-label">Figwood →</text>
+  <text data-rooms="stopEast" x="878" y="598" class="note">Cross Lotus Lane freely.</text>
+  <text x="878" y="618" class="note">Dogen refuses to go</text>
+  <text x="878" y="638" class="note">farther east on Figwood.</text>
+
+  <rect x="707" y="790" width="216" height="96" rx="6" fill="#dce7d5" stroke="#94aa8e"/>
+  <path d="M783 830l48-26 48 26v43h-96Z" fill="#ecdfc8" stroke="#658075" stroke-width="2"/>
+  <text x="831" y="852" text-anchor="middle" font-size="13">001 Lotus Lane</text>
+  <path d="M727 828l16-9 16 9v18h-32Z" fill="#d7ac87" stroke="#80694d" stroke-width="1.5"/>
+  <!-- Chickens in the yard. -->
+  <g fill="#fffdf5" stroke="#80694d" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M722 862l3 5h6l3-6 3 1-2 8-4 4h-5l-4-5Z"/>
+    <path d="M768 862l-3 5h-6l-3-6-3 1 2 8 4 4h5l4-5Z"/>
+  </g>
+  <text data-rooms="coop" x="690" y="839" text-anchor="end" class="note">Chicken coop</text>
+
+  <path d="M36 907H1024" stroke="#ccd1c4"/>
+  <text x="36" y="933" font-size="19" font-weight="bold">Figwood Drive</text>
+  <text x="711" y="933" font-size="19" font-weight="bold">Lotus Lane</text>
+  <g class="note">
+    <text x="36" y="960">002 · Patti’s front garden</text>
+    <text x="36" y="981">003 · Little Free Library</text>
+    <text x="36" y="1002">004 · Parrot in the window</text>
+    <text x="36" y="1023">005 · Bill and the yellow Ferrari</text>
+    <text x="36" y="1044">006 · Nora’s motion-sensor sprinkler</text>
+    <text x="36" y="1065">007 · Ellis’s workshop and birdhouse</text>
+    <text x="352" y="960">008 · Lizard’s stone wall</text>
+    <text x="352" y="981">009 · Three large dogs behind the fence</text>
+    <text x="352" y="1002">010 · Theo’s trumpet practice</text>
+    <text x="352" y="1023">012 · Eight indoor cats</text>
+    <text x="352" y="1044">014 · Hedge with a stray branch</text>
+    <text x="352" y="1065">016 · Michael, Michelle, Bowser, and porch chair</text>
+    <text x="711" y="960">002 · Ruth’s porch swing</text>
+    <text x="711" y="981">003 · Creek gauge</text>
+    <text x="711" y="1002">004 · Rain chain and sparrow bowl</text>
+    <text x="711" y="1023">005 · Sana’s pottery</text>
+    <text x="711" y="1044">006 · Two rabbits in a front-yard run</text>
+    <text x="711" y="1065">007 · Howard’s porch bench</text>
+    <text x="711" y="1086">008 · Avery’s boot brush</text>
+  </g>
+
+  <path d="M36 1104H1024" stroke="#ccd1c4"/>
+  <text x="36" y="1129" class="note">Some sightings vary from walk to walk.</text>
+  <text x="1024" y="1129" text-anchor="end" class="note">Walk the ridge loop in either direction</text>
+</svg>

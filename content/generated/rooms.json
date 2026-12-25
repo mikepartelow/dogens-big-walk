@@ -1,0 +1,878 @@
+{
+  "mapPictures": {
+    "home": {
+      "top": -1,
+      "drawing": [
+        "  │  ▄██▄    │",
+        "  │ ▀●▀▀●▀   │",
+        "  │       U  │",
+        "  ╱╲ ▄▄▄▄▄▄▄▄▄",
+        " ╱  ╲█▓▓▓▓█  █",
+        " █  ██▓▓▓▓█  █"
+      ],
+      "rooms": {
+        "walkway": {
+          "square": [
+            0,
+            0
+          ],
+          "at": [
+            2,
+            1
+          ]
+        },
+        "porch": {
+          "square": [
+            0,
+            1
+          ],
+          "at": [
+            2,
+            2
+          ]
+        },
+        "entryway": {
+          "square": [
+            0,
+            1
+          ],
+          "at": [
+            2,
+            5
+          ]
+        },
+        "parkingSpace": {
+          "square": [
+            1,
+            0
+          ],
+          "at": [
+            11,
+            1
+          ]
+        },
+        "garage": {
+          "square": [
+            1,
+            1
+          ],
+          "at": [
+            11,
+            5
+          ]
+        }
+      }
+    },
+    "coop": {
+      "top": 0,
+      "left": -13,
+      "drawing": [
+        "               ║║  ",
+        " ▙ ▗▛          ║║  ",
+        " ▝▜▜▘          ╱╲  ",
+        " ╱╲           ╱  ╲ ",
+        "╱  ╲         ╱    ╲",
+        "█▒▒█  ▜▖ ▟   ██████",
+        "█▒▒█  ▝▛▛▘   █ ██ █"
+      ],
+      "rooms": {
+        "coop": {
+          "square": [
+            0,
+            0
+          ],
+          "at": [
+            15,
+            1
+          ]
+        }
+      }
+    },
+    "culDeSac": {
+      "top": -5,
+      "left": -7,
+      "drawing": [
+        "     ╔════════╗     ",
+        "  ╔══╝ ▛▀▀▀▀▜ ╚══╗  ",
+        "╔═╝    ▙▄▄▄▄▟    ╚═╗",
+        "║       ╲╳╳╱       ║",
+        "║                  ║",
+        "║                  ║",
+        "╝                  ║",
+        "══╗              ╔═╝",
+        "  ╚══════╗╔══════╝  "
+      ],
+      "rooms": {
+        "culDeSac": {
+          "square": [
+            0,
+            0
+          ],
+          "at": [
+            9,
+            6
+          ]
+        }
+      }
+    }
+  },
+  "roads": {
+    "figwood": {
+      "name": "Figwood Drive",
+      "words": [
+        "street",
+        "road",
+        "figwood",
+        "figwood drive"
+      ],
+      "start": "south",
+      "sides": {
+        "south": "You’re on Dogen’s side of Figwood Drive.",
+        "north": "You’re on the even-numbered side of Figwood Drive."
+      }
+    },
+    "lotus": {
+      "name": "Lotus Lane",
+      "words": [
+        "street",
+        "road",
+        "lane",
+        "lotus",
+        "lotus lane"
+      ],
+      "start": "west",
+      "sides": {
+        "west": "You’re on the odd-numbered side of Lotus Lane.",
+        "east": "You’re on the even-numbered side of Lotus Lane."
+      }
+    },
+    "trail": {
+      "name": "the trail",
+      "words": [
+        "trail",
+        "path"
+      ],
+      "start": "downhill",
+      "mapStyle": "trail",
+      "sides": {
+        "downhill": "You’re on the downhill side of the trail, above the creek.",
+        "uphill": "You’re on the uphill side of the trail."
+      },
+      "singleTrack": "The trail is single track here, too narrow to cross."
+    }
+  },
+  "rooms": {
+    "entryway": {
+      "name": "Entryway",
+      "description": "The front porch is north. A separate door leads into the garage. Try “go garage”.",
+      "exits": {
+        "north": "porch",
+        "garage": "garage"
+      },
+      "aliases": {
+        "out": "north",
+        "outside": "north"
+      },
+      "called": [
+        "home",
+        "house"
+      ],
+      "items": [
+        "leash",
+        "poo bag",
+        "hand sanitizer",
+        "box of dog treats"
+      ]
+    },
+    "garage": {
+      "name": "Garage",
+      "description": "Light comes in through the open garage bay. There’s a box in here with DOGEN written on the side.\nThe empty parking space is north. Use “go entryway” to return inside.",
+      "exits": {
+        "north": "parkingSpace",
+        "entryway": "entryway"
+      },
+      "aliases": {
+        "out": "north",
+        "outside": "north",
+        "in": "entryway",
+        "inside": "entryway",
+        "house": "entryway",
+        "home": "entryway"
+      }
+    },
+    "porch": {
+      "name": "Front Porch",
+      "description": "A doormat is curled at one corner.\nThe entryway is south. The walkway runs north to Figwood Drive.",
+      "exits": {
+        "south": "entryway",
+        "north": "walkway"
+      },
+      "aliases": {
+        "in": "south",
+        "inside": "south"
+      }
+    },
+    "walkway": {
+      "name": "Front Walkway",
+      "description": "The white Camry is parked along your right.\nFigwood Drive is north, and the porch is south.",
+      "exits": {
+        "north": "street",
+        "south": "porch"
+      },
+      "aliases": {
+        "driveway": "east",
+        "camry": "east"
+      },
+      "blocked": {
+        "east": "The Camry blocks the way. Follow the walkway north to reach the driveway from the street."
+      }
+    },
+    "street": {
+      "name": "Figwood Drive",
+      "sideNames": {
+        "south": "001 Figwood Drive",
+        "north": "008 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house"
+      },
+      "mapGaps": {
+        "south": [
+          2,
+          1
+        ]
+      },
+      "description": "The walkway at 001 Figwood Drive meets the road with no sidewalk in between. A low stone wall runs in front of 008, across from the walkway.\nThe driveway opens onto the street just east, and the walkway home is south. Three houses line the even-numbered side toward the preserve to the west.",
+      "exits": {
+        "east": "drivewayMouth",
+        "south": "walkway",
+        "west": "figwoodWest1"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "road": "figwood",
+      "sideExits": {
+        "south": "south"
+      }
+    },
+    "drivewayMouth": {
+      "name": "Driveway Mouth",
+      "sideNames": {
+        "north": "Across from the Driveway Mouth"
+      },
+      "mapGaps": {
+        "south": [
+          0,
+          6
+        ]
+      },
+      "description": "The driveway opens to the south. The white Camry has one side of it, and the empty parking space beside it leaves plenty of room to walk in.\nThe foot of the walkway is west. Figwood Drive continues east past the neighbors’ houses.",
+      "exits": {
+        "south": "parkingSpace",
+        "west": "street",
+        "east": "figwood003"
+      },
+      "road": "figwood",
+      "sideExits": {
+        "south": "south"
+      },
+      "called": [
+        "street",
+        "road"
+      ]
+    },
+    "parkingSpace": {
+      "name": "Empty Parking Space",
+      "description": "The Camry fills the space beside you. A garbage can stands at the edge of the driveway.\nThe open garage bay is south, and the driveway mouth is north.",
+      "exits": {
+        "north": "drivewayMouth",
+        "south": "garage"
+      },
+      "aliases": {
+        "in": "south",
+        "inside": "south"
+      },
+      "called": [
+        "driveway"
+      ],
+      "items": [
+        "rubber squeaky ball"
+      ]
+    },
+    "figwood003": {
+      "name": "Outside 003 Figwood Drive",
+      "sideNames": {
+        "south": "003 Figwood Drive",
+        "north": "010 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "house"
+      },
+      "description": "A tidy Little Free Library stands out front at 003. Number 010 faces it across the street.\nThe next pair of houses is east. Dogen’s driveway is west.",
+      "exits": {
+        "east": "figwood005",
+        "west": "drivewayMouth"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "both",
+      "road": "figwood",
+      "items": [
+        "book"
+      ]
+    },
+    "figwood005": {
+      "name": "Outside 005 Figwood Drive",
+      "sideNames": {
+        "south": "005 Figwood Drive",
+        "north": "012 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "house"
+      },
+      "description": "Bill lives at 005. At 012, across from Bill’s, you count eight cats in the front windows, some on the sills and some peering out from behind the curtains.\nThe next pair of houses is east. The previous pair of houses is west.",
+      "exits": {
+        "east": "figwood007",
+        "west": "figwood003"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "ferrari",
+      "road": "figwood"
+    },
+    "figwood007": {
+      "name": "Outside 007 Figwood Drive",
+      "sideNames": {
+        "south": "007 Figwood Drive",
+        "north": "014 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "house"
+      },
+      "description": "Through the open garage at 007, you can see Ellis’s woodworking bench. At 014, facing 007, one branch sticks out of the neatly pruned hedge, right at dog height.\nThe next pair of houses is east. The previous pair of houses is west.",
+      "exits": {
+        "east": "figwood009",
+        "west": "figwood005"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "both",
+      "road": "figwood"
+    },
+    "figwood009": {
+      "name": "Outside 009 Figwood Drive",
+      "sideNames": {
+        "south": "009 Figwood Drive",
+        "north": "016 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "house"
+      },
+      "description": "At 016, facing 009, Michael and Michelle’s corgi Bowser peers out the front window. There’s a chair on their porch.\nThe four-way stop is just east. The previous pair of houses is west.",
+      "exits": {
+        "east": "stop",
+        "west": "figwood007"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "both",
+      "road": "figwood"
+    },
+    "figwoodWest1": {
+      "name": "Outside 006 Figwood Drive",
+      "sideNames": {
+        "north": "006 Figwood Drive",
+        "south": "Across from 006 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "ivy"
+      },
+      "description": "A motion-sensor sprinkler stands beside Nora’s front path at 006, across from the preserve foliage.\nNumber 004 is west. Dogen’s walkway is east.",
+      "exits": {
+        "east": "street",
+        "west": "figwoodWest2"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "opposite",
+      "road": "figwood",
+      "sideText": {
+        "south": "You’re on the preserve side of Figwood Drive, beside the foliage."
+      }
+    },
+    "figwoodWest2": {
+      "name": "Outside 004 Figwood Drive",
+      "sideNames": {
+        "north": "004 Figwood Drive",
+        "south": "Across from 004 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "ivy"
+      },
+      "description": "Number 004 stands across from the preserve foliage. A parrot perches inside the front window.\nNumber 002 is west, and 006 is east.",
+      "exits": {
+        "east": "figwoodWest1",
+        "west": "figwoodWest3"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "opposite",
+      "road": "figwood",
+      "sideText": {
+        "south": "You’re on the preserve side of Figwood Drive, beside the foliage."
+      }
+    },
+    "figwoodWest3": {
+      "name": "Outside 002 Figwood Drive",
+      "sideNames": {
+        "north": "002 Figwood Drive",
+        "south": "Across from 002 Figwood Drive"
+      },
+      "mapLining": {
+        "north": "house",
+        "south": "ivy"
+      },
+      "description": "Number 002 is across from the preserve foliage.\nThe preserve entrance is west, and 004 is east.",
+      "exits": {
+        "east": "figwoodWest2",
+        "west": "preserveEntrance"
+      },
+      "called": [
+        "street",
+        "road"
+      ],
+      "parking": "opposite",
+      "road": "figwood",
+      "sideText": {
+        "south": "You’re on the preserve side of Figwood Drive, beside the foliage."
+      }
+    },
+    "stop": {
+      "name": "Figwood Drive and Lotus Lane",
+      "description": "Figwood Drive meets Lotus Lane at a four-way stop.\nThe wooden bridge is north along Lotus Lane. A long corner yard runs south along the near side. Figwood Drive leads west toward home, and continues east across Lotus Lane.",
+      "exits": {
+        "north": "bridge",
+        "south": "cornerYard",
+        "west": "figwood009",
+        "east": "stopEast"
+      },
+      "called": [
+        "stop",
+        "four-way stop",
+        "intersection",
+        "corner"
+      ],
+      "mapLining": {
+        "southwest": "fence"
+      },
+      "road": "figwood",
+      "sideExits": {
+        "north": "north",
+        "south": "south"
+      },
+      "crossings": {
+        "lotus": "east"
+      }
+    },
+    "stopEast": {
+      "name": "Figwood Drive and Lotus Lane · Far Side",
+      "mapObstacles": {
+        "east": "dogen"
+      },
+      "mapAt": "stop",
+      "mapSides": {
+        "north": "northeast",
+        "south": "southeast"
+      },
+      "description": "You’re across Lotus Lane from the corner of 009. Figwood Drive runs on east from here.\nThe wooden bridge is north, Ruth’s side of lower Lotus Lane is south, and the way home is back across Lotus Lane to the west.",
+      "exits": {
+        "north": "bridge",
+        "south": "cornerYard",
+        "west": "stop"
+      },
+      "blocked": {
+        "east": "You start east along Figwood Drive, away from Lotus Lane. Dogen sits."
+      },
+      "road": "figwood",
+      "sideExits": {
+        "north": "north",
+        "south": "south"
+      },
+      "crossings": {
+        "lotus": "west"
+      }
+    },
+    "cornerYard": {
+      "name": "Lower Lotus Lane · Midway Along the Yard",
+      "sideNames": {
+        "east": "002 Lotus Lane",
+        "west": "Across from 002 Lotus Lane"
+      },
+      "mapLining": {
+        "west": "fence",
+        "east": "house"
+      },
+      "description": "Ruth’s porch swing at 002 Lotus Lane faces the fenced yard across the street.\nThe stop is north, and the yard continues one more house width to the south.",
+      "exits": {
+        "north": "stop",
+        "south": "cornerYardEnd"
+      },
+      "parking": "both",
+      "road": "lotus",
+      "exitsFromSide": {
+        "east": {
+          "north": "stopEast"
+        }
+      },
+      "sideText": {
+        "west": "You’re on the corner yard side of Lotus Lane.",
+        "east": "You’re on Ruth’s side of Lotus Lane."
+      }
+    },
+    "cornerYardEnd": {
+      "name": "Lower Lotus Lane · Far End of the Yard",
+      "mapLining": {
+        "west": "fence"
+      },
+      "description": "The corner yard ends here.\nThe large house with the chicken coop, 001 Lotus Lane, is just south. Number 002 is north.",
+      "exits": {
+        "north": "cornerYard",
+        "south": "coop"
+      },
+      "road": "lotus",
+      "sideText": {
+        "west": "You’re on the corner yard side of Lotus Lane.",
+        "east": "You’re on the far side of Lotus Lane, across from the yard."
+      }
+    },
+    "coop": {
+      "name": "001 Lotus Lane",
+      "description": "The lane ends outside one large house, with a chicken coop beside the front yard. You catch the smell of warm straw and manure.\nThe road back is north.",
+      "exits": {
+        "north": "cornerYardEnd"
+      },
+      "called": [
+        "coop",
+        "chickens",
+        "chicken coop"
+      ]
+    },
+    "bridge": {
+      "name": "Wooden Road Bridge",
+      "mapLining": {
+        "west": "stream",
+        "east": "stream"
+      },
+      "description": "Creek water moves under the bridge boards.\nUphill Lotus Lane is north. The four-way stop is south.",
+      "exits": {
+        "north": "lotusHill1",
+        "south": "stop"
+      },
+      "road": "lotus",
+      "exitsFromSide": {
+        "east": {
+          "south": "stopEast"
+        }
+      },
+      "sideText": {
+        "west": "You’re on the west side of the bridge.",
+        "east": "You’re on the east side of the bridge."
+      },
+      "aliases": {
+        "uphill": "north"
+      },
+      "called": [
+        "creek"
+      ]
+    },
+    "lotusHill1": {
+      "name": "003 and 004 Lotus Lane",
+      "sideNames": {
+        "west": "003 Lotus Lane",
+        "east": "004 Lotus Lane"
+      },
+      "mapLining": {
+        "west": "house",
+        "east": "house"
+      },
+      "description": "At 003, a gauge on the creekside fence shows the water level. At 004, facing it, a rain chain hangs over a ceramic bowl.\nThe next pair of houses is uphill to the north. The wooden bridge is south.",
+      "exits": {
+        "north": "lotusHill2",
+        "south": "bridge"
+      },
+      "aliases": {
+        "uphill": "north",
+        "downhill": "south"
+      },
+      "parking": "both",
+      "road": "lotus"
+    },
+    "lotusHill2": {
+      "name": "005 and 006 Lotus Lane",
+      "sideNames": {
+        "west": "005 Lotus Lane",
+        "east": "006 Lotus Lane"
+      },
+      "mapLining": {
+        "west": "house",
+        "east": "house"
+      },
+      "description": "Sana the ceramicist’s house at 005 faces the rabbit run in the front yard at 006.\nThe next pair of houses is uphill to the north. The previous pair of houses is downhill to the south.",
+      "exits": {
+        "north": "lotusHill3",
+        "south": "lotusHill1"
+      },
+      "aliases": {
+        "uphill": "north",
+        "downhill": "south"
+      },
+      "parking": "both",
+      "road": "lotus"
+    },
+    "lotusHill3": {
+      "name": "007 and 008 Lotus Lane",
+      "sideNames": {
+        "west": "007 Lotus Lane",
+        "east": "008 Lotus Lane"
+      },
+      "mapLining": {
+        "west": "house",
+        "east": "house"
+      },
+      "description": "Howard’s porch bench at 007 faces downhill. At 008, facing it, Avery keeps a boot brush by the gate.\nThe cul-de-sac is north. The previous pair of houses is downhill to the south.",
+      "exits": {
+        "north": "culDeSac",
+        "south": "lotusHill2"
+      },
+      "aliases": {
+        "uphill": "north",
+        "downhill": "south"
+      },
+      "parking": "both",
+      "road": "lotus"
+    },
+    "culDeSac": {
+      "name": "Lotus Lane Cul-de-sac",
+      "description": "The pavement ends in a wide, round turnaround. A basketball hoop stands at the far curb.\nA hiking trail follows the ridge west. Lotus Lane runs downhill to the south.",
+      "exits": {
+        "west": "ridgeSteps",
+        "south": "lotusHill3"
+      },
+      "items": [
+        "chicken feed"
+      ],
+      "aliases": {
+        "downhill": "south"
+      }
+    },
+    "ridgeSteps": {
+      "name": "Wooden Steps",
+      "mapLining": {
+        "north": "foliage",
+        "south": "creek"
+      },
+      "mapSpan": {
+        "east": 2
+      },
+      "description": "Wooden steps carry the trail over a hump in the ridge. No two are the same height.\nWest of the steps, toward the ridge overlook, the trail narrows to single track. The cul-de-sac is east.",
+      "exits": {
+        "west": "ridge",
+        "east": "culDeSac"
+      },
+      "mapSides": {
+        "downhill": "south",
+        "uphill": "north"
+      },
+      "called": [
+        "trail"
+      ],
+      "road": "trail"
+    },
+    "ridge": {
+      "name": "Ridge Overlook",
+      "mapLining": {
+        "north": "foliage",
+        "south": "creek"
+      },
+      "mapSpan": {
+        "west": 2,
+        "east": 2
+      },
+      "description": "Through a gap in the foliage you can see the creek below and the roofs along Figwood Drive.\nThe trail runs on along the ridge to the west and east.",
+      "exits": {
+        "west": "ridgeClearing",
+        "east": "ridgeSteps"
+      },
+      "called": [
+        "trail"
+      ],
+      "items": [
+        "pine cone"
+      ],
+      "road": "trail",
+      "singleTrack": true
+    },
+    "ridgeClearing": {
+      "name": "Ridge Clearing",
+      "mapLining": {
+        "north": "foliage",
+        "south": "creek"
+      },
+      "description": "The foliage thins out here. Past the creek you can pick out your own roof on Figwood Drive, with the white Camry beside it.\nThe ridge overlook is east. A fallen log is west along the trail.",
+      "exits": {
+        "west": "ridgeLog",
+        "east": "ridge"
+      },
+      "called": [
+        "trail"
+      ],
+      "road": "trail",
+      "singleTrack": true
+    },
+    "ridgeLog": {
+      "name": "Fallen Log",
+      "mapLining": {
+        "north": "foliage",
+        "south": "creek"
+      },
+      "mapSpan": {
+        "west": 2,
+        "east": 2
+      },
+      "description": "A fallen log lies beside the trail, worn smooth where people sit down to shake the gravel out of their shoes.\nThe trail bend is west. The ridge continues east.",
+      "exits": {
+        "west": "trailBend",
+        "east": "ridgeClearing"
+      },
+      "called": [
+        "trail"
+      ],
+      "road": "trail",
+      "singleTrack": true
+    },
+    "trailBend": {
+      "name": "Trail Bend",
+      "mapLining": {
+        "north": "foliage",
+        "west": "foliage",
+        "southeast": "creek"
+      },
+      "description": "The climb levels out.\nThe trail turns east along the ridge, where it narrows to single track. To the south, it winds back downhill.",
+      "exits": {
+        "south": "uphillTrail",
+        "east": "ridgeLog"
+      },
+      "mapSides": {
+        "downhill": "southeast",
+        "uphill": "northwest"
+      },
+      "road": "trail",
+      "sideText": {
+        "downhill": "You’re on the inside of the bend, toward the creek.",
+        "uphill": "You’re on the outside of the bend."
+      },
+      "aliases": {
+        "downhill": "south"
+      }
+    },
+    "uphillTrail": {
+      "name": "Uphill Trail",
+      "mapLining": {
+        "west": "foliage",
+        "east": "creek"
+      },
+      "mapSpan": {
+        "north": 2,
+        "south": 2
+      },
+      "description": "The dirt path twists uphill. You can still hear the creek below.\nThe trail bend is north, and the plank crossing is south.",
+      "exits": {
+        "south": "plank",
+        "north": "trailBend"
+      },
+      "mapSides": {
+        "downhill": "east",
+        "uphill": "west"
+      },
+      "road": "trail",
+      "sideText": {
+        "downhill": "You’re on the east side of the trail.",
+        "uphill": "You’re on the west side of the trail."
+      },
+      "aliases": {
+        "uphill": "north",
+        "downhill": "south"
+      }
+    },
+    "plank": {
+      "name": "Plank Crossing",
+      "mapLining": {
+        "west": "stream",
+        "east": "stream",
+        "northwest": "foliage",
+        "northeast": "creek",
+        "southwest": "foliage"
+      },
+      "description": "An old, sturdy plank spans the creek above a concrete drainage ditch.\nCross south toward the preserve entrance, or follow the trail north up to the ridge.",
+      "exits": {
+        "south": "preserveEntrance",
+        "north": "uphillTrail"
+      },
+      "aliases": {
+        "uphill": "north"
+      },
+      "called": [
+        "creek"
+      ],
+      "items": [
+        "stick",
+        "poo bag"
+      ]
+    },
+    "preserveEntrance": {
+      "name": "Figwood Open Space Preserve",
+      "mapLining": {
+        "west": "foliage",
+        "southeast": "ivy"
+      },
+      "mapOnward": [
+        "south"
+      ],
+      "description": "The trail runs north to the plank crossing and carries on south, deeper into the preserve. Number 002 Figwood Drive is east.\nDense foliage and poison ivy fill the strip beside the road.",
+      "exits": {
+        "north": "plank",
+        "east": "figwoodWest3"
+      },
+      "blocked": {
+        "south": "You start south down the trail. Dogen sits."
+      },
+      "mapObstacles": {
+        "south": "dogen"
+      },
+      "called": [
+        "park",
+        "preserve"
+      ]
+    }
+  }
+}

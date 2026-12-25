@@ -1,0 +1,2 @@
+content/generated/*.json linguist-generated=true
+version-stamp.txt export-subst

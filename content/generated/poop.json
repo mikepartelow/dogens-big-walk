@@ -1,0 +1,111 @@
+{
+  "first": [
+    3,
+    8
+  ],
+  "second": [
+    4,
+    8
+  ],
+  "twice": 0.6,
+  "never": [
+    "street",
+    "drivewayMouth",
+    "stop",
+    "stopEast",
+    "bridge"
+  ],
+  "made": "Dogen stops and poops.",
+  "here": "Dogen’s poop is here on the ground.",
+  "across": "Dogen’s poop is on the other side of {road}.",
+  "examine": "It’s a poop, and it’s Dogen’s. That makes it yours.",
+  "pickUp": {
+    "done": "You pick up Dogen’s poop and tie the bag shut.",
+    "none": "There’s nothing here to pick up.",
+    "tooFar": "It’s on the other side of {road}.",
+    "noBag": "You don’t have a poo bag."
+  },
+  "bagFails": 0.15,
+  "split": {
+    "text": "You pick up Dogen’s poop, and the bag splits. Now it’s on your hand.",
+    "clean": "Good thing you brought the hand sanitizer. You use a lot of it.",
+    "messy": "You have nothing to clean it off with."
+  },
+  "messyHand": "One of your hands is a mess.",
+  "sanitizer": {
+    "used": "You use a lot of hand sanitizer. Your hand is clean again.",
+    "notNeeded": "Your hands are clean.",
+    "none": "You don’t have any hand sanitizer."
+  },
+  "fullBag": "It’s tied shut, and still warm.",
+  "indoors": {
+    "one": "Ew, gross. You don’t want to go inside with a full poo bag.",
+    "many": "Ew, gross. You don’t want to go inside with full poo bags."
+  },
+  "throwAway": {
+    "one": "You drop the full poo bag in the garbage can and shut the lid.",
+    "many": "You drop the full poo bags in the garbage can and shut the lid.",
+    "none": "You don’t have a full poo bag to throw away.",
+    "noCan": "There’s no garbage can here.",
+    "notThat": "You’d better hang on to that."
+  },
+  "homes": {
+    "figwood003": {
+      "south": "The neighbor at 003",
+      "north": "The neighbor at 010"
+    },
+    "figwood005": {
+      "south": "Bill",
+      "north": "The neighbor at 012"
+    },
+    "figwood007": {
+      "south": "Ellis",
+      "north": "The neighbor at 014"
+    },
+    "figwood009": {
+      "south": "The neighbor at 009",
+      "north": "Michelle"
+    },
+    "figwoodWest1": {
+      "north": "Nora"
+    },
+    "figwoodWest2": {
+      "north": "The neighbor at 004"
+    },
+    "figwoodWest3": {
+      "north": "Patti"
+    },
+    "cornerYard": {
+      "east": "Ruth"
+    },
+    "lotusHill1": {
+      "west": "The neighbor at 003",
+      "east": "The neighbor at 004"
+    },
+    "lotusHill2": {
+      "west": "Sana",
+      "east": "The neighbor at 006"
+    },
+    "lotusHill3": {
+      "west": "Howard",
+      "east": "Avery"
+    }
+  },
+  "chide": [
+    "{who} calls from the house, “You’re not going to leave that there, are you?”",
+    "{who} leans out of the front door. “I think you forgot something.”",
+    "{who} taps on the window and points at the poop."
+  ],
+  "elsewhere": {
+    "cornerYardEnd": "by the end of the corner yard on Lotus Lane"
+  },
+  "trail": "on the trail",
+  "scoldMany": "A neighbor steps in your way. “Your dog left poops {where}. Are you just going to leave them there?”",
+  "scold": "A neighbor steps in your way. “Your dog left a poop {where}. Are you just going to leave it there?”",
+  "dislikesDogs": {
+    "room": "figwood007",
+    "side": "north",
+    "mood": 3,
+    "yell": "{who} throws open a window and yells, “Not in front of my house! Get that dog out of here!”"
+  }
+}

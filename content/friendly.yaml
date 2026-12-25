@@ -1,0 +1,59 @@
+# The off-leash dog whose far-off owner calls “He’s friendly!” (Mike,
+# 2026-12-25: it must happen on every walk). Edit this file, then run
+# `npm run play` or `npm run build` (or `npm run content`) to regenerate
+# content/generated/friendly.json, which the game reads. When each line shows is
+# a rule in game.ts.
+#
+# It's a Samoyed. Dogen hates it and barks at it, and it decides it doesn't need a
+# new friend today after all (Mike, 2026-12-25).
+#
+# The dog comes once on each walk. The player sees it coming, and on their next
+# turn it's there, whatever they do: crossing doesn't help, because it crosses.
+# It may well be friendly. Dogen isn't, so he barks, and needs calming. A treat, a stick or the
+# ball beforehand sometimes averts that, as with anyone else (`averts` in
+# dogen.yaml). The owner never gets any closer.
+#
+# after      how many turns on the streets and trail before it comes, from the
+#            first number to the second. It waits until nobody else who upsets
+#            Dogen is in sight. A player who heads home sooner meets it there.
+# {way}      in any line here is the direction the owner is calling from.
+# starts     in the replies, when it comes into view.
+# coming     in the description, while it's on its way.
+# across     crossing the road while it's on its way.
+# caught     trying to go indoors while it's on its way.
+# arrives    when it gets there, and Dogen barks at it. He needs calming after that.
+# averted    the same, when he doesn't.
+# here       in the description, while the player calms Dogen.
+# calls      what the owner calls on each of those turns, one after the other.
+# leaves     when it goes.
+# answers    what the owner calls back, whatever the player says to them: one after
+#            the other. It's free.
+# ignores    trying anything on the dog itself: petting it, shooing it, giving it
+#            something. Free as well.
+# listen     listening while it's around.
+# detail     `examine` the dog.
+# owner      `examine` the owner.
+# mark       how it shows on the map, like any other dog.
+
+after: [ 5, 14 ]
+starts: Far off to the {way}, someone calls out, “He’s friendly!”
+coming: A Samoyed is galloping straight at you from the {way}, with no leash and nobody anywhere near it.
+across: The Samoyed changes sides without slowing down.
+caught: You’re not fast enough. The Samoyed gets there first.
+arrives: The Samoyed bounds right up. Dogen hates it, and barks at it quite viciously. The Samoyed stops in its tracks. “He’s friendly!” calls the owner.
+averted: The Samoyed bounds right up, but Dogen looks back at you instead. “See? He’s friendly!” calls the owner.
+here: The Samoyed is standing just out of Dogen’s reach, thinking it over. Its owner is a small shape waving, far to the {way}.
+calls:
+  - “He just wants to say hi!” calls the owner, from just as far away.
+  - “He’s never done this before!” calls the owner.
+  - “They’ll work it out!” calls the owner.
+leaves: The Samoyed decides it doesn’t need a new friend today after all, and trots off to the {way}.
+answers:
+  - You call out that yours isn’t. “It’s okay!” the owner calls back. “He’s friendly!”
+  - You call out again. The owner waves. “Friendly!”
+  - You call out, louder. “Don’t worry!” calls the owner. “He loves other dogs!”
+ignores: The Samoyed has eyes only for Dogen.
+listen: “He’s friendly!” someone calls, far to the {way}.
+detail: The Samoyed is a big white cloud with a smile on it. It has a collar with nothing attached.
+owner: The owner is too far off to make out, except for the waving. There’s a leash in the hand that’s waving.
+mark: d
