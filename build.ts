@@ -2,7 +2,7 @@
 // straight from disk: no server and no package installation.
 //
 //   node build.ts      writes dist/dogens-big-walk.html, dist/site/ for the web,
-//                      and the street picture, dist/dogens-big-walk-street.html
+//                      and the street picture, dist/dogen-quest.html
 //
 // Node removes the TypeScript type annotations from each module. An import
 // map then lets the modules and content files find each other inside the
@@ -75,5 +75,5 @@ copyFileSync('screenshot.png', 'dist/site/screenshot.png');
 const icon = `data:image/x-icon;base64,${readFileSync('web/favicon.ico').toString('base64')}`;
 const inOneFile = (page: string) => page.replace('href="favicon.ico"', `href="${icon}"`);
 writeFileSync('dist/dogens-big-walk.html', inOneFile(page));
-writeFileSync('dist/dogens-big-walk-street.html', inOneFile(makePage('web/street-page.html', streetModules, content)));
-console.log(`Wrote dist/dogens-big-walk.html, dist/dogens-big-walk-street.html and dist/site/, version ${version}`);
+writeFileSync('dist/dogen-quest.html', inOneFile(makePage('web/street-page.html', streetModules, content)));
+console.log(`Wrote dist/dogens-big-walk.html, dist/dogen-quest.html and dist/site/, version ${version}`);
