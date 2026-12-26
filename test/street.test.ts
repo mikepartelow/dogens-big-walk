@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createStreetWalk, PICTURE, zoneAt } from '../street-walk.ts';
 import { canDraw, wrapText } from '../web/pixel-font.ts';
+import { dogenPicture } from '../web/dogen-art.ts';
 import { PALETTE, surface, drawCast, drawStreet, things } from '../web/street-art.ts';
 import type { Direction } from '../game.ts';
 import { seededRandom, seeds } from './helpers.ts';
@@ -73,12 +74,12 @@ test('Dogen freaks out when the husky comes too close, and the next two tries ca
   settle(walk);
   walk.wait();
   assert.match(settle(walk).join(' '), /^The husky is too close\. Dogen freaks out\./);
-  assert.ok(walk.get().upset);
+  assert.ok(walk.get().dogen.upset);
   const { x, y } = walk.get().player;
   assert.equal(hold(walk, 'west').length, 1);
-  assert.ok(walk.get().upset);
+  assert.ok(walk.get().dogen.upset);
   assert.equal(hold(walk, 'west').length, 1);
-  assert.ok(!walk.get().upset);
+  assert.ok(!walk.get().dogen.upset);
   assert.deepEqual([walk.get().player.x, walk.get().player.y], [x, y]);
 });
 
@@ -89,7 +90,7 @@ test('from across the street the husky goes by', () => {
     walk.wait();
     assert.deepEqual(settle(walk), []);
   }
-  assert.ok(!walk.get().upset);
+  assert.ok(!walk.get().dogen.upset);
   assert.ok(husky(walk)! < 0);
 });
 
@@ -166,7 +167,7 @@ test('wherever the keys lead, the player is drawn where the game has them', () =
         const { room, side } = zoneAt(walk.get().player)!;
         assert.deepEqual({ room, side }, at(walk), `seed ${seed}, after ${i}`);
         const { player, dogen } = walk.get();
-        assert.ok(Math.hypot(player.x - dogen.x, player.y - dogen.y) < 30, 'Dogen is on the leash');
+        assert.ok(Math.hypot(player.x - dogen.x, player.y - dogen.y) < 32, 'Dogen is on the leash');
       }
     }
   }
@@ -198,7 +199,7 @@ test('the pictures use only the sixteen colors', () => {
     for (const upset of [true, false]) {
       for (let beat = 0; beat < 4; beat++) {
         const who = { x: 100, y: 120, facing, walking: true };
-        drawCast(on, { player: who, dogen: { ...who, upset }, others: [who], ball: true }, beat);
+        drawCast(on, { player: who, dogen: { ...who, upset, sitting: false }, others: [who], ball: true }, beat);
       }
     }
   }
@@ -225,4 +226,24 @@ test('the walk ends when the player is fed up, and the ending can be read', () =
   }
   assert.ok(walk.get().over);
   assert.match(read.at(-1)!, /\n\n/);
+});
+
+test('Dogen sits down when nothing is happening, and gets up to walk', () => {
+  const walk = createStreetWalk(1);
+  assert.ok(!walk.get().dogen.sitting);
+  settle(walk);
+  assert.ok(walk.get().dogen.sitting);
+  walk.tick('west');
+  assert.ok(!walk.get().dogen.sitting);
+});
+
+test('Dogen is drawn whole, whatever he is doing', () => {
+  for (const facing of ['north', 'south', 'east', 'west'] as const) {
+    for (const [walking, upset, sitting] of [[false, false, false], [true, false, false], [false, true, false], [false, false, true]]) {
+      for (let beat = 0; beat < 4; beat++) {
+        const picture = dogenPicture({ facing, walking, upset, sitting }, beat);
+        assert.ok(picture.every(row => /^[0-9A-F.]+$/.test(row) && row.length === picture[0].length));
+      }
+    }
+  }
 });

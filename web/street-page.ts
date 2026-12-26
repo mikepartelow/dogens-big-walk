@@ -84,9 +84,9 @@ function drawWindow(lines: string[]) {
 }
 
 function draw(time: number) {
-  const { player, dogen, others, place, mood, upset, murmur, carrying } = walk.get();
+  const { player, dogen, others, place, mood, murmur, carrying } = walk.get();
   picture.pixels.set(street.pixels);
-  drawCast(picture, { player, dogen: { ...dogen, upset }, others, ball: !carrying.includes('rubber squeaky ball') }, Math.floor(time / 130));
+  drawCast(picture, { player, dogen, others, ball: !carrying.includes('rubber squeaky ball') }, Math.floor(time / 130));
   screen.pixels.fill(0);
   screen.pixels.set(picture.pixels, BAR * screen.width);
   box(screen, 0, 0, screen.width, BAR - 1, 15);

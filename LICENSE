@@ -10,7 +10,7 @@ These are the name Dogen’s Big Walk, the characters, the places and the maps,
 and every word the player reads, wherever it appears. They are:
 
   - everything in content/
-  - the pictures drawn by web/street-art.ts
+  - the pictures drawn by web/street-art.ts and web/dogen-art.ts
   - the *.svg maps, screenshot.png and the picture of Dogen in web/favicon.ico
   - the documents (*.md)
   - the game's words where they appear in the code, the tests or a built copy

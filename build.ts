@@ -17,7 +17,7 @@ import { readVersion } from './version.ts';
 const modules = ['game.ts', 'commands.ts', 'saved-walk.ts', 'minimap.ts', 'web/browser.ts'];
 // The street picture is a page of its own. It isn't finished, so it stays out of
 // dist/site/, which is what gets published.
-const streetModules = ['game.ts', 'commands.ts', 'saved-walk.ts', 'street-walk.ts', 'web/pixel-font.ts', 'web/street-art.ts', 'web/street-page.ts'];
+const streetModules = ['game.ts', 'commands.ts', 'saved-walk.ts', 'street-walk.ts', 'web/pixel-font.ts', 'web/dogen-art.ts', 'web/street-art.ts', 'web/street-page.ts'];
 const streetContent = 'content/generated/street.json';
 // Every content file, so a new one can't be left out of the pages.
 const content = readdirSync('content/generated').sort().map(name => `content/generated/${name}`);

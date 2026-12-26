@@ -55,7 +55,10 @@ export type Other = Walker & { kind: NpcKind; to: Spot; going: boolean };
 export const TICKS = 20;
 const STRIDE = { x: 3, y: 2 };
 const OTHERS_STRIDE = 5;
-const LEASH = { x: 19, y: 5 };
+const LEASH = { x: 23, y: 5 };
+const BESIDE = 18; // where Dogen walks when they're going up or down the picture
+const UPSET_AT = 56; // how near someone gets who's too close
+const SITS_AFTER = 3 * TICKS; // how long he stands around before he sits down
 const WAITED = 'You wait a moment.';
 
 const steps: Record<Direction, Spot> = {
@@ -83,6 +86,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
   };
   const player: Walker = { x: PATHS.walkway.left + 7, y: laneOf('south'), facing: 'north', walking: false };
   const dogen: Walker = { x: player.x - LEASH.x, y: player.y + 2, facing: 'east', walking: false };
+  let still = 0; // for how many ticks Dogen hasn't moved
   let others: Other[] = [];
   let route: Spot[] = []; // where the player is walking to by themselves, after typing it
   const messages: string[] = []; // what the player has yet to read
@@ -107,7 +111,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
       }
       const to = { x: centerOf(now.room), y: lane(now.side) };
       if (calming() && sameZone(now, at)) {
-        to.x = player.x + (other.x > player.x ? 48 : -48);
+        to.x = player.x + (other.x > player.x ? UPSET_AT : -UPSET_AT);
       }
       return { ...other, to, going: false };
     });
@@ -236,19 +240,24 @@ export function createStreetWalk(seed: number, version?: () => string) {
         x = toward(x, player.x - Math.sign(dx) * LEASH.x, 4);
       }
       // Walking up or down the picture he stays beside the player, not on them.
-      const beside = Math.abs(dx) < 13 && player.walking && steps[player.facing].x === 0;
+      const beside = Math.abs(dx) <= LEASH.x && player.walking && steps[player.facing].x === 0;
       if (beside) {
-        x = toward(x, player.x - (Math.sign(dx) || 1) * 14, 2);
+        x = toward(x, player.x - (Math.sign(dx) || 1) * BESIDE, 2);
       }
       const dy = player.y + 2 - y;
       if (Math.abs(dy) > LEASH.y) {
         y = toward(y, player.y + 2 - Math.sign(dy) * LEASH.y, 3);
       }
-      if (Math.abs(x - dogen.x) > 0 && !beside) {
+      if (beside) {
+        dogen.facing = player.facing;
+      } else if (x !== dogen.x) {
         dogen.facing = x > dogen.x ? 'east' : 'west';
+      } else if (y === dogen.y && (dogen.facing === 'north' || dogen.facing === 'south')) {
+        dogen.facing = dx > 0 ? 'east' : 'west';
       }
     }
     dogen.walking = x !== dogen.x || y !== dogen.y;
+    still = dogen.walking || upset || player.walking ? 0 : still + 1;
     Object.assign(dogen, { x, y });
   }
 
@@ -286,6 +295,10 @@ export function createStreetWalk(seed: number, version?: () => string) {
       if (other.walking) {
         other.facing = x > other.x ? 'east' : 'west';
       }
+      // Whoever is upsetting him looks at him.
+      if (calming() && other.x !== player.x && Math.abs(other.to.x - player.x) === UPSET_AT) {
+        other.facing = other.x > player.x ? 'west' : 'east';
+      }
       Object.assign(other, { x, y });
     }
     others = others.filter(other => !(other.going && other.x === other.to.x));
@@ -302,7 +315,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
     dismiss: () => { messages.shift(); },
     get: () => {
       const { name, dogen: { mood }, carrying } = game.getScene();
-      return { player, dogen, others, place: name, mood, upset: calming(), busy: busy(), murmur, over, zone: zone(), carrying };
+      return { player, dogen: { ...dogen, upset: calming(), sitting: still > SITS_AFTER }, others, place: name, mood, busy: busy(), murmur, over, zone: zone(), carrying };
     },
   };
 }

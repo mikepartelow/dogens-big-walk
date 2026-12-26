@@ -3,6 +3,7 @@
 // once by code, and whoever is walking around comes from the little pictures
 // below, one letter or digit a pixel. All of it was made for this game.
 import type { Direction } from './game.ts';
+import { dogenPicture } from './dogen-art.ts';
 
 // The EGA palette, in its usual order, so a pixel's hex digit is its color.
 export const PALETTE = ['#000000', '#0000aa', '#00aa00', '#00aaaa', '#aa0000', '#aa00aa', '#aa5500', '#aaaaaa',
@@ -341,58 +342,6 @@ export const things = {
 // and the other.
 type Figure = { body: string[]; legs: string[][] };
 
-// Dogen, from the picture of him that's the page's icon: scruffy and brown, with
-// a gray forehead, and dark ears that don't agree with each other.
-const dogenWalks: Figure = {
-  body: [
-    '......................00.',
-    '.....................000.',
-    '...............00...0080.',
-    '..............0000777086.',
-    '.............0008777766..',
-    '.............0086766666..',
-    '8............08660666066.',
-    '88...........066666666660',
-    '868...........66686666600',
-    '8668..88888.8.6668666666.',
-    '.8688888888888866866660..',
-    '..68868888688866666666...',
-    '...668866886666866666....',
-    '...66666666666666666.....',
-    '...666666666666666.6.....',
-    '...6666.6.6.666666.......',
-  ],
-  legs: [
-    ['...666.6...666.66........', '...66..66..666.66........', '...666.666.6666666.......'],
-    ['..6666.66.6666..666......', '.666....6666.....666.....', '.6666....666......666....'],
-    ['....66666...66666........', '....6666....6666.........', '....66666...66666........'],
-  ],
-};
-const dogenUpset: Figure = {
-  body: [
-    '...................0...0.',
-    '..............00..000.00.',
-    '.............0000.0088...',
-    '8............000777776...',
-    '88...........08776606666.',
-    '868..........086666666600',
-    '8668.8.8..8.8.66686666600',
-    '.868888888888.6668660000.',
-    '..68888888888666666CCC...',
-    '...8868888688666666000...',
-    '...6688668866668666666...',
-    '...66666666666666666.....',
-    '...666666666666666.6.....',
-    '...66666666666666........',
-    '..66666666666666.........',
-    '..6666...666666..........',
-  ],
-  legs: [
-    ['..666....666.66..........', '..66.....666.66..........', '..6666...6666666.........'],
-    ['..6666....666..666.......', '...666.....66....66......', '...6666..................'],
-  ],
-};
-
 const husky: Figure = {
   body: [
     '...................8..8....',
@@ -528,7 +477,7 @@ const pose = ({ body, legs }: Figure, walking: boolean, beat: number) => [...bod
 type Standing = { x: number; y: number; facing: Direction; walking: boolean };
 export type Cast = {
   player: Standing;
-  dogen: Standing & { upset: boolean };
+  dogen: Standing & { upset: boolean; sitting: boolean };
   others: Standing[];
   ball: boolean; // whether it's still lying there
 };
@@ -542,15 +491,15 @@ export function drawCast(on: Surface, { player, dogen, others, ball }: Cast, bea
 
   // Dogen, and the leash behind him from his collar to the player's hand.
   const west = dogen.facing === 'west';
+  const sideways = dogen.facing === 'east' || west;
   const hop = dogen.upset && beat % 2 ? 2 : 0;
   layers.push({ foot: dogen.y, draw: () => {
-    shadow(on, dogen.x, dogen.y, 10);
-    stamp(on, pose(dogen.upset ? dogenUpset : dogenWalks, false, 0).slice(0, 16).concat(
-      dogen.upset ? dogenUpset.legs[beat % 2] : dogenWalks.legs[dogen.walking ? [1, 0, 2, 0][beat % 4] : 0]), dogen.x, dogen.y - hop, west);
+    shadow(on, dogen.x, dogen.y, sideways ? 11 : 6);
+    stamp(on, dogenPicture(dogen, beat), dogen.x, dogen.y - hop, west);
   } });
   const handSide = player.facing === 'west' ? -4 : player.facing === 'east' ? 4 : dogen.x < player.x ? -5 : 5;
   layers.push({ foot: dogen.y - 0.5, draw: () =>
-    line(on, player.x + handSide, player.y - 17, dogen.x + (west ? -3 : 3), dogen.y - 10 - hop, dogen.upset ? 0 : 3, PINK) });
+    line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -3 : 3) : 0), dogen.y - 14 - hop, dogen.upset ? 0 : 3, PINK) });
 
   layers.push({ foot: player.y, draw: () => {
     const figure = player.facing === 'north' ? playerBack : player.facing === 'south' ? playerFront : playerSide;
