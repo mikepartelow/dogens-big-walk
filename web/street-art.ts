@@ -357,13 +357,14 @@ const husky: Figure = {
     '...8887788888888888FF......',
     '...88777777777788FFFF......',
     '...877FFFFFFFFFFFFFF.......',
+    '...877FFFFFFFFFFFFFF.......',
     '...7FFFFFFFFFFFFFFF........',
     '...7FF...FFFFF.FFF.........',
   ],
   legs: [
-    ['...7FF.FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7FF.FFF..FFFFFF.........'],
-    ['..7FF...FF.FFF..FF.........', '..7F.....FFFF....FF........', '.7F......FFF......FF.......', '.7F......FF.......FF.......', '.7FF.....FFF......FFF......'],
-    ['...7FFFF...FFFFF...........', '....7FFF....FFFF...........', '....7FFF....FFF............', '....7FF.....FFF............', '....7FFFF...FFFFF..........'],
+    ['...7FF.FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7F..FF...FF.FF..........', '...7FF.FFF..FFFFFF.........'],
+    ['..7FF...FF.FFF..FF.........', '..7F.....FFFF....FF........', '.7F......FFF......FF.......', '.7F......FFF......FF.......', '.7F......FF.......FF.......', '.7FF.....FFF......FFF......'],
+    ['...7FFFF...FFFFF...........', '....7FFF....FFFF...........', '....7FFF....FFF............', '....7FFF....FFF............', '....7FF.....FFF............', '....7FFFF...FFFFF..........'],
   ],
 };
 
@@ -494,12 +495,12 @@ export function drawCast(on: Surface, { player, dogen, others, ball }: Cast, bea
   const sideways = dogen.facing === 'east' || west;
   const hop = dogen.upset && beat % 2 ? 2 : 0;
   layers.push({ foot: dogen.y, draw: () => {
-    shadow(on, dogen.x, dogen.y, sideways ? 11 : 6);
+    shadow(on, dogen.x, dogen.y, sideways ? 7 : 4);
     stamp(on, dogenPicture(dogen, beat), dogen.x, dogen.y - hop, west);
   } });
   const handSide = player.facing === 'west' ? -4 : player.facing === 'east' ? 4 : dogen.x < player.x ? -5 : 5;
   layers.push({ foot: dogen.y - 0.5, draw: () =>
-    line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -3 : 3) : 0), dogen.y - 14 - hop, dogen.upset ? 0 : 3, PINK) });
+    line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -2 : 2) : 0), dogen.y - 9 - hop, dogen.upset ? 0 : 3, PINK) });
 
   layers.push({ foot: player.y, draw: () => {
     const figure = player.facing === 'north' ? playerBack : player.facing === 'south' ? playerFront : playerSide;
@@ -513,8 +514,8 @@ export function drawCast(on: Surface, { player, dogen, others, ball }: Cast, bea
       shadow(on, x + back * 26, y, 7);
       shadow(on, x, y, 11);
       stamp(on, pose(walkerSide, walking, beat), x + back * 26, y, facing === 'west');
-      stamp(on, pose(husky, walking, beat), x, y, facing === 'west');
       line(on, x + back * 22, y - 17, x - back * 4, y - 12, 2, YELLOW);
+      stamp(on, pose(husky, walking, beat), x, y, facing === 'west');
     } });
   }
   layers.sort((a, b) => a.foot - b.foot).forEach(({ draw }) => draw());

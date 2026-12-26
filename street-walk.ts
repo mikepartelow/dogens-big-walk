@@ -55,9 +55,9 @@ export type Other = Walker & { kind: NpcKind; to: Spot; going: boolean };
 export const TICKS = 20;
 const STRIDE = { x: 3, y: 2 };
 const OTHERS_STRIDE = 5;
-const LEASH = { x: 23, y: 5 };
-const BESIDE = 18; // where Dogen walks when they're going up or down the picture
-const UPSET_AT = 56; // how near someone gets who's too close
+const LEASH = { x: 19, y: 5 };
+const BESIDE = 13; // where Dogen walks when they're going up or down the picture
+const UPSET_AT = 48; // how near someone gets who's too close
 const SITS_AFTER = 3 * TICKS; // how long he stands around before he sits down
 const WAITED = 'You wait a moment.';
 

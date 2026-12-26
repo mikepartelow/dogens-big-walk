@@ -14,7 +14,7 @@ The game is text, in a terminal or a browser, on one engine. It waits for the pl
 
 ## What Dogen looks like
 
-Long black and charcoal hair with silver in it, a silver brow, a brown beard, amber eyes, slim legs, a plume of a tail, and two big black ears, one of which tips over. What makes him look like himself is his self-importance (Mike, 2026-12-26).
+Long black and charcoal hair with silver in it, a silver brow, a brown beard, amber eyes, slim legs, a plume of a tail, and two big black ears, one of which tips over. He’s half the size of a husky. What makes him look like himself is his self-importance (Mike, 2026-12-26).
 
 ## Dogen’s namesake
 
