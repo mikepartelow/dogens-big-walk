@@ -204,3 +204,25 @@ test('the pictures use only the sixteen colors', () => {
   }
   assert.ok(on.pixels.every(color => color < PALETTE.length));
 });
+
+test('quitting asks first, and then the walk is over', () => {
+  const walk = createStreetWalk(1);
+  walk.type('quit');
+  settle(walk);
+  assert.ok(!walk.get().over);
+  walk.type('yes');
+  assert.deepEqual(settle(walk), ['The walk is over.']);
+  assert.ok(walk.get().over);
+});
+
+test('the walk ends when the player is fed up, and the ending can be read', () => {
+  const walk = createStreetWalk(1);
+  const read: string[] = [];
+  // Standing in the husky's way for as long as it takes.
+  for (let i = 0; i < 300 && !walk.get().over; i++) {
+    walk.wait();
+    read.push(...settle(walk));
+  }
+  assert.ok(walk.get().over);
+  assert.match(read.at(-1)!, /\n\n/);
+});

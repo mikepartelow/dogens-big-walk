@@ -35,9 +35,17 @@ const LINE = 44;
 const PAGE = 13;
 let pages: string[][] = [];
 
+// Opens the next window, or starts over when that was the end of the walk.
 function nextWindow() {
-  const message = pages.length ? undefined : walk.message();
+  if (pages.length) {
+    return;
+  }
+  const message = walk.message();
   if (message === undefined) {
+    const { over, busy } = walk.get();
+    if (over && !busy) {
+      walk = createStreetWalk(newSeed(), () => version);
+    }
     return;
   }
   const lines = wrapText(message, LINE);
@@ -53,15 +61,12 @@ function nextWindow() {
   spoken.textContent = message;
 }
 
-// Puts the window away, and starts over when that was the end of the walk.
+// Puts the window away.
 function readOn() {
   pages.shift();
   if (!pages.length) {
     walk.dismiss();
     nextWindow();
-    if (!pages.length && walk.get().over) {
-      walk = createStreetWalk(newSeed(), () => version);
-    }
   }
 }
 
@@ -107,8 +112,10 @@ function draw(time: number) {
 // The way each arrow key goes. The last one pressed counts, and one that was
 // no use stops counting until it's pressed again.
 const arrows: Record<string, Direction> = { ArrowUp: 'north', ArrowDown: 'south', ArrowLeft: 'west', ArrowRight: 'east' };
+// A quick tap can be over before the clock ticks, so it's kept until then.
 let held: string[] = [];
-const letGo = () => { held = []; };
+let tapped: string | undefined;
+const letGo = () => { held = []; tapped = undefined; };
 
 let last = 0;
 let owed = 0;
@@ -118,7 +125,8 @@ function frame(time: number) {
   last = time;
   for (; owed >= 1000 / TICKS; owed -= 1000 / TICKS) {
     if (!pages.length) {
-      const key = held.at(-1);
+      const key = held.at(-1) ?? tapped;
+      tapped = undefined;
       if (!walk.tick(key ? arrows[key] : undefined)) {
         letGo();
       }
@@ -156,6 +164,7 @@ addEventListener('keydown', event => {
     event.preventDefault();
     if (!event.repeat) {
       held = [...held.filter(other => other !== key), key];
+      tapped = key;
     }
   } else if (key === ' ' && !input.value) {
     event.preventDefault();

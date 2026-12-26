@@ -187,6 +187,9 @@ export function createStreetWalk(seed: number, version?: () => string) {
     if (turn.about && !turn.over) {
       tell([turn.about.join('\n\n')]);
     }
+    if (turn.quit) {
+      tell(['The walk is over.']);
+    }
     over = turn.over || turn.quit;
     placeOthers();
     catchUp();
