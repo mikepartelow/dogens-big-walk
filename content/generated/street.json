@@ -1,0 +1,30 @@
+{
+  "rooms": [
+    "figwoodWest1",
+    "street",
+    "drivewayMouth",
+    "figwood003",
+    "walkway",
+    "parkingSpace"
+  ],
+  "opening": [
+    "leash dogen",
+    "open door",
+    "north",
+    "north",
+    "north"
+  ],
+  "start": [
+    {
+      "kind": "husky",
+      "route": "street",
+      "room": "figwood009",
+      "step": -1,
+      "side": "south"
+    }
+  ],
+  "edge": [
+    "Nobody has drawn that part of the neighborhood yet.",
+    "It’s all still blank paper over there."
+  ]
+}

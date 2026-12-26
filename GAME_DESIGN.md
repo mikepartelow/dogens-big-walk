@@ -10,7 +10,7 @@ The player should come to recognize what it’s like to walk this particular dog
 
 Dogen’s Big Walk is a comic adventure in a handcrafted neighborhood that players learn by exploring. Its geography stays fixed across walks. The neighborhood is made up: its streets, houses and people are fictional. Dogen and the others who are out act on their own, so familiar places play differently on later walks.
 
-The game is text, in a terminal or a browser, on one engine. It waits for the player: the world moves only when they walk or wait. A point-and-click version on the same engine is an idea for much later. It could tell some of the jokes in animation, but it would wait for the player too.
+The game is text, in a terminal or a browser, on one engine. It waits for the player: the world moves only when they walk or wait. A version with pictures, in the manner of Space Quest, has begun with one scene on the same engine: Figwood Drive outside home, where the player walks with the arrow keys and still types commands (Mike, 2026-12-26). It can tell some of the jokes in animation, and it waits for the player too.
 
 ## Dogen’s namesake
 

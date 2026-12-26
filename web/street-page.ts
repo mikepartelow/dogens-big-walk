@@ -1,0 +1,203 @@
+// The street picture in a browser: a screen in the manner of the adventure games
+// of the 1980s. The arrow keys walk, anything typed goes on the line at the
+// bottom, and what happens comes up in a window. street-walk.ts knows where
+// everyone is, and street-art.ts draws them.
+import { createStreetWalk, PICTURE, TICKS } from './street-walk.ts';
+import { drawText, LETTER, wrapText } from './pixel-font.ts';
+import { box, dot, drawCast, drawStreet, PALETTE, surface } from './street-art.ts';
+import type { Direction } from './game.ts';
+import dogenContent from './content/generated/dogen.json' with { type: 'json' };
+
+const canvas = document.querySelector<HTMLCanvasElement>('canvas')!;
+const input = document.querySelector<HTMLInputElement>('#command')!;
+const spoken = document.querySelector<HTMLElement>('#spoken')!;
+const version = document.querySelector<HTMLMetaElement>('meta[name=version]')!.content;
+
+const BAR = 11; // the title bar's height
+const screen = surface(PICTURE.width, BAR + PICTURE.height + 21);
+canvas.width = screen.width;
+canvas.height = screen.height;
+const paint = canvas.getContext('2d')!;
+const image = paint.createImageData(screen.width, screen.height);
+// The canvas wants each pixel's red, green, blue and alpha, in that order.
+const dots = new DataView(image.data.buffer);
+const colors = PALETTE.map(color => parseInt(`${color.slice(1)}ff`, 16));
+
+const street = surface(PICTURE.width, PICTURE.height);
+drawStreet(street);
+const picture = surface(PICTURE.width, PICTURE.height);
+
+const newSeed = () => Math.floor(Math.random() * 2 ** 32);
+let walk = createStreetWalk(newSeed(), () => version);
+
+// The windows still to read, each a page of lines. The one on top is showing.
+const LINE = 44;
+const PAGE = 13;
+let pages: string[][] = [];
+
+function nextWindow() {
+  const message = pages.length ? undefined : walk.message();
+  if (message === undefined) {
+    return;
+  }
+  const lines = wrapText(message, LINE);
+  while (lines.length) {
+    // Break a long one between paragraphs when there's a good place to.
+    const gap = lines.length > PAGE ? lines.lastIndexOf('', PAGE) : -1;
+    const page = lines.splice(0, gap > 4 ? gap : PAGE);
+    if (lines[0] === '') {
+      lines.shift();
+    }
+    pages.push(page);
+  }
+  spoken.textContent = message;
+}
+
+// Puts the window away, and starts over when that was the end of the walk.
+function readOn() {
+  pages.shift();
+  if (!pages.length) {
+    walk.dismiss();
+    nextWindow();
+    if (!pages.length && walk.get().over) {
+      walk = createStreetWalk(newSeed(), () => version);
+    }
+  }
+}
+
+const write = (text: string, x: number, y: number, color: number) => drawText(text, x, y, (dx, dy) => dot(screen, dx, dy, color));
+
+function drawWindow(lines: string[]) {
+  const width = Math.max(...lines.map(line => line.length), 12) * LETTER.width + 15;
+  const height = lines.length * LETTER.height + 14;
+  const left = (screen.width - width) >> 1;
+  const top = BAR + Math.max(4, (PICTURE.height - height) >> 1) - (lines.length < 6 ? 34 : 0);
+  box(screen, left, top, width, height, 15);
+  box(screen, left + 2, top + 2, width - 4, height - 4, 4);
+  box(screen, left + 3, top + 3, width - 6, height - 6, 15);
+  lines.forEach((line, i) => write(line, left + 8, top + 8 + i * LETTER.height, 0));
+}
+
+function draw(time: number) {
+  const { player, dogen, others, place, mood, upset, murmur, carrying } = walk.get();
+  picture.pixels.set(street.pixels);
+  drawCast(picture, { player, dogen: { ...dogen, upset }, others, ball: !carrying.includes('rubber squeaky ball') }, Math.floor(time / 130));
+  screen.pixels.fill(0);
+  screen.pixels.set(picture.pixels, BAR * screen.width);
+  box(screen, 0, 0, screen.width, BAR - 1, 15);
+  write(place, 4, 1, 0);
+  const long = `Dogen’s mood: ${dogenContent.moods[mood]}`;
+  const feeling = (place.length + long.length + 3) * LETTER.width > screen.width ? long.replace('’s mood', '') : long;
+  write(feeling, screen.width - feeling.length * LETTER.width - 3, 1, 0);
+  // What's being typed, and only the end of it when it's long.
+  const typed = input.value.slice(-(LINE + 5));
+  const line = BAR + PICTURE.height + 2;
+  write(`>${typed}`, 4, line, 15);
+  if (!pages.length && Math.floor(time / 400) % 2 === 0) {
+    box(screen, 4 + (typed.length + 1) * LETTER.width, line, 5, 8, 15);
+  }
+  write(murmur, 4, line + 10, 7);
+  if (pages.length) {
+    drawWindow(pages[0]);
+  }
+  screen.pixels.forEach((color, i) => dots.setUint32(i * 4, colors[color]));
+  paint.putImageData(image, 0, 0);
+}
+
+// The way each arrow key goes. The last one pressed counts, and one that was
+// no use stops counting until it's pressed again.
+const arrows: Record<string, Direction> = { ArrowUp: 'north', ArrowDown: 'south', ArrowLeft: 'west', ArrowRight: 'east' };
+let held: string[] = [];
+const letGo = () => { held = []; };
+
+let last = 0;
+let owed = 0;
+function frame(time: number) {
+  // A window that was in the background doesn't catch up on what it missed.
+  owed = Math.min(owed + time - last, 200);
+  last = time;
+  for (; owed >= 1000 / TICKS; owed -= 1000 / TICKS) {
+    if (!pages.length) {
+      const key = held.at(-1);
+      if (!walk.tick(key ? arrows[key] : undefined)) {
+        letGo();
+      }
+      nextWindow();
+      if (pages.length) {
+        letGo();
+      }
+    }
+  }
+  draw(time);
+  requestAnimationFrame(frame);
+}
+
+addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey) {
+    return;
+  }
+  const { key } = event;
+  if (pages.length) {
+    if (['Enter', ' ', 'Escape'].includes(key) || key in arrows) {
+      event.preventDefault();
+      if (!event.repeat) {
+        readOn();
+      }
+      return;
+    }
+    // Typing the next thing puts the window away too.
+    if (key.length === 1) {
+      while (pages.length) {
+        readOn();
+      }
+    }
+  }
+  if (key in arrows) {
+    event.preventDefault();
+    if (!event.repeat) {
+      held = [...held.filter(other => other !== key), key];
+    }
+  } else if (key === ' ' && !input.value) {
+    event.preventDefault();
+    if (!event.repeat && !walk.get().busy) {
+      walk.wait();
+    }
+  }
+  input.focus({ preventScroll: true });
+});
+addEventListener('keyup', event => {
+  held = held.filter(key => key !== event.key);
+});
+addEventListener('blur', letGo);
+addEventListener('pointerdown', event => {
+  event.preventDefault();
+  if (pages.length) {
+    readOn();
+  }
+  input.focus({ preventScroll: true });
+});
+
+document.querySelector('form')!.addEventListener('submit', event => {
+  event.preventDefault();
+  const line = input.value.trim();
+  // Everyone finishes walking before the next thing happens.
+  if (line && !pages.length && !walk.get().busy) {
+    input.value = '';
+    walk.type(line);
+    nextWindow();
+  }
+});
+
+// As big as fits, in whole pixels of the display, so every one of ours is the
+// same size.
+function resize() {
+  const ratio = devicePixelRatio || 1;
+  const room = { width: innerWidth * ratio, height: (innerHeight - 40) * ratio };
+  const scale = Math.max(1, Math.floor(Math.min(room.width / screen.width, room.height / screen.height)));
+  canvas.style.width = `${screen.width * scale / ratio}px`;
+  canvas.style.height = `${screen.height * scale / ratio}px`;
+}
+addEventListener('resize', resize);
+resize();
+input.focus();
+requestAnimationFrame(frame);

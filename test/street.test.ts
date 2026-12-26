@@ -1,0 +1,206 @@
+// The street picture: walking around in it with the arrow keys has to come to
+// the same thing as typing the moves, and where the player is drawn always has
+// to be where the game has them.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createStreetWalk, PICTURE, zoneAt } from '../street-walk.ts';
+import { canDraw, wrapText } from '../web/pixel-font.ts';
+import { PALETTE, surface, drawCast, drawStreet, things } from '../web/street-art.ts';
+import type { Direction } from '../game.ts';
+import { seededRandom, seeds } from './helpers.ts';
+import streetContent from '../content/generated/street.json' with { type: 'json' };
+
+type Walk = ReturnType<typeof createStreetWalk>;
+
+// Lets everyone finish walking, and reads whatever comes up.
+function settle(walk: Walk): string[] {
+  const read: string[] = [];
+  for (let i = 0; i < 400; i++) {
+    walk.tick();
+    const message = walk.message();
+    if (message !== undefined) {
+      read.push(message);
+      walk.dismiss();
+    }
+  }
+  return read;
+}
+
+// Holds an arrow key until `done`, or until it's no use.
+function hold(walk: Walk, way: Direction, done: () => boolean = () => false): string[] {
+  for (let i = 0; i < 300 && !done() && walk.tick(way); i++);
+  return settle(walk);
+}
+const at = (walk: Walk) => ({ ...walk.get().zone });
+const husky = (walk: Walk) => walk.get().others.find(({ kind }) => kind === 'husky')?.x;
+
+test('it opens at the foot of the walkway, with Dogen on his leash and the husky on the way', () => {
+  for (const seed of seeds) {
+    const walk = createStreetWalk(seed);
+    assert.deepEqual(settle(walk), []);
+    assert.deepEqual(at(walk), { room: 'street', side: 'south' });
+    assert.deepEqual(zoneAt(walk.get().player), at(walk));
+    assert.ok(husky(walk)! > 240 && husky(walk)! < PICTURE.width);
+  }
+});
+
+test('walking around on the spot and crossing are free, and walking on is a turn', () => {
+  const walk = createStreetWalk(1);
+  const start = husky(walk);
+  hold(walk, 'north');
+  assert.deepEqual(at(walk), { room: 'street', side: 'north' });
+  assert.equal(husky(walk), start);
+  hold(walk, 'east', () => at(walk).room !== 'street');
+  assert.deepEqual(at(walk), { room: 'drivewayMouth', side: 'north' });
+  assert.equal(husky(walk), start! - 80);
+});
+
+test('the world waits while the player does nothing', () => {
+  const walk = createStreetWalk(1);
+  const start = husky(walk);
+  settle(walk);
+  assert.equal(husky(walk), start);
+  walk.wait();
+  assert.deepEqual(settle(walk), []);
+  assert.equal(walk.get().murmur, 'You wait a moment.');
+  assert.equal(husky(walk), start! - 80);
+});
+
+test('Dogen freaks out when the husky comes too close, and the next two tries calm him', () => {
+  const walk = createStreetWalk(1);
+  walk.wait();
+  settle(walk);
+  walk.wait();
+  assert.match(settle(walk).join(' '), /^The husky is too close\. Dogen freaks out\./);
+  assert.ok(walk.get().upset);
+  const { x, y } = walk.get().player;
+  assert.equal(hold(walk, 'west').length, 1);
+  assert.ok(walk.get().upset);
+  assert.equal(hold(walk, 'west').length, 1);
+  assert.ok(!walk.get().upset);
+  assert.deepEqual([walk.get().player.x, walk.get().player.y], [x, y]);
+});
+
+test('from across the street the husky goes by', () => {
+  const walk = createStreetWalk(1);
+  hold(walk, 'north');
+  for (let i = 0; i < 4; i++) {
+    walk.wait();
+    assert.deepEqual(settle(walk), []);
+  }
+  assert.ok(!walk.get().upset);
+  assert.ok(husky(walk)! < 0);
+});
+
+test('typing a move walks the player there', () => {
+  const walk = createStreetWalk(1);
+  for (const [line, zone] of [
+    ['cross the street', { room: 'street', side: 'north' }],
+    // The husky has to go by first.
+    ['wait', { room: 'street', side: 'north' }],
+    ['wait', { room: 'street', side: 'north' }],
+    ['go east', { room: 'drivewayMouth', side: 'north' }],
+    ['go to the empty parking space', { room: 'parkingSpace', side: undefined }],
+    ['north', { room: 'drivewayMouth', side: 'south' }],
+    ['west', { room: 'street', side: 'south' }],
+    ['go home', { room: 'walkway', side: undefined }],
+  ] as const) {
+    walk.type(line);
+    settle(walk);
+    assert.deepEqual(at(walk), zone, line);
+    const { room, side } = zoneAt(walk.get().player)!;
+    assert.deepEqual({ room, side }, zone, line);
+  }
+});
+
+test('things can be taken, and looking shows the room', () => {
+  const walk = createStreetWalk(1);
+  hold(walk, 'north');
+  walk.type('look');
+  assert.match(settle(walk).join('\n'), /low stone wall/);
+  for (let i = 0; i < 3; i++) {
+    walk.type('wait');
+    settle(walk);
+  }
+  walk.type('go to the empty parking space');
+  settle(walk);
+  walk.type('go to the empty parking space');
+  settle(walk);
+  walk.type('take the ball');
+  settle(walk);
+  assert.ok(walk.get().carrying.includes('rubber squeaky ball'));
+});
+
+test('the way out of the picture is refused, and nothing is lost by trying', () => {
+  const walk = createStreetWalk(3);
+  hold(walk, 'south');
+  assert.deepEqual(at(walk), { room: 'walkway', side: undefined });
+  assert.ok(streetContent.edge.includes(hold(walk, 'south')[0]));
+  walk.type('look');
+  const looked = settle(walk);
+  const where = walk.get().others.map(({ x }) => x);
+  walk.type('go home');
+  assert.ok(streetContent.edge.includes(settle(walk)[0]));
+  assert.deepEqual(at(walk), { room: 'walkway', side: undefined });
+  assert.deepEqual(walk.get().others.map(({ x }) => x), where);
+  walk.type('look');
+  assert.deepEqual(settle(walk), looked);
+});
+
+test('wherever the keys lead, the player is drawn where the game has them', () => {
+  const ways: Direction[] = ['north', 'south', 'east', 'west'];
+  const lines = ['wait', 'cross', 'go home', 'east', 'west', 'north', 'south', 'look', 'take all', 'pet dogen', 'go to 003'];
+  for (const seed of seeds) {
+    const random = seededRandom(seed);
+    const walk = createStreetWalk(seed);
+    for (let i = 0; i < 80 && !walk.get().over; i++) {
+      if (random() < 0.3) {
+        walk.type(lines[Math.floor(random() * lines.length)]);
+      } else {
+        const way = ways[Math.floor(random() * 4)];
+        for (let ticks = random() * 40; ticks > 0 && walk.tick(way); ticks--);
+      }
+      settle(walk);
+      if (!walk.get().over) {
+        const { room, side } = zoneAt(walk.get().player)!;
+        assert.deepEqual({ room, side }, at(walk), `seed ${seed}, after ${i}`);
+        const { player, dogen } = walk.get();
+        assert.ok(Math.hypot(player.x - dogen.x, player.y - dogen.y) < 30, 'Dogen is on the leash');
+      }
+    }
+  }
+});
+
+test('there is a letter for everything the player can read', () => {
+  const read = (value: unknown): string[] => typeof value === 'string' ? [value]
+    : value && typeof value === 'object' ? Object.values(value).flatMap(read) : [];
+  // The rooms' pictures are for the text game's map.
+  for (const name of readdirSync('content/generated')) {
+    const { mapPictures, ...content } = JSON.parse(readFileSync(`content/generated/${name}`, 'utf8'));
+    const missing = [...new Set(read(content).join(''))].filter(letter => letter !== '\n' && !canDraw(letter));
+    // Marks on the map aren't text either.
+    assert.deepEqual(missing.filter(letter => /[\p{L}\p{N}\p{P}]/u.test(letter)), [], name);
+  }
+});
+
+test('lines wrap between words', () => {
+  assert.deepEqual(wrapText('one two three\n\nfour', 8), ['one two', 'three', '', 'four']);
+});
+
+test('the pictures use only the sixteen colors', () => {
+  for (const { picture } of Object.values(things)) {
+    assert.ok(picture.every(row => /^[0-9A-F.]+$/.test(row) && row.length === picture[0].length));
+  }
+  const on = surface(PICTURE.width, PICTURE.height);
+  drawStreet(on);
+  for (const facing of ['north', 'south', 'east', 'west'] as const) {
+    for (const upset of [true, false]) {
+      for (let beat = 0; beat < 4; beat++) {
+        const who = { x: 100, y: 120, facing, walking: true };
+        drawCast(on, { player: who, dogen: { ...who, upset }, others: [who], ball: true }, beat);
+      }
+    }
+  }
+  assert.ok(on.pixels.every(color => color < PALETTE.length));
+});
