@@ -83,6 +83,12 @@ function door(on: Surface, x: number, foot: number, color: number) {
   dot(on, x + 9, foot - 10, YELLOW);
 }
 
+// Small things in windows and on porches.
+const parrot = ['.44..', '4F4..', '644..', '.424.', '.229.', '..99.', '...9.'];
+const bowser = ['6.....6', '66...66', '6666666', '606F606', '66FFF66', '.FF0FF.', '..FFF..'];
+const chair = ['6....', '6....', '6....', '66666', '6...6', '6...6'];
+const cat = (n: number) => ['8.8', '888', 'E8E', '888'].map(row => row.replaceAll('8', ['0', '7', 'F', '6', '8'][n]));
+
 type House = { left: number; width: number; foot: number; high: number; wall: [number, number, number]; roof: [number, number, number]; siding: boolean };
 function house(on: Surface, { left, width, foot, high, wall, roof, siding }: House) {
   const top = foot - high;
@@ -113,13 +119,77 @@ function bush(on: Surface, x: number, foot: number, wide: number) {
   leaves(on, x, foot - Math.round(wide * 0.6), wide, Math.round(wide * 0.7));
 }
 
+// A strip of lawn, with some longer grass in it.
+function lawn(on: Surface, left: number, top: number, width: number, height: number, much: number) {
+  mix(on, left, top, width, height, GREEN, LEAF, much);
+  for (let y = top + 1; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) {
+      if (speck(x, y) < 6) {
+        dot(on, x, y, speck(y, x) < 52 ? LEAF : BLACK);
+      }
+    }
+  }
+}
+
+function road(on: Surface, left: number, top: number, width: number, height: number) {
+  box(on, left, top, width, height, GRAY);
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) {
+      if (speck(x, y) < 3) {
+        dot(on, x, y, speck(y, x) < 70 ? DARK : WHITE);
+      }
+    }
+  }
+}
+
+// A trail of packed dirt, with a ragged edge.
+function trail(on: Surface, middle: number, top: number, bottom: number, wide: number) {
+  for (let y = top; y < bottom; y++) {
+    const left = middle - wide - speck(y, 5) % 3;
+    mix(on, left, y, middle + wide + speck(y, 6) % 3 - left, 1, BROWN, YELLOW, 4);
+  }
+}
+
+function path(on: Surface, left: number, foot: number) {
+  mix(on, left, foot, 10, 89 - foot, GRAY, WHITE, 6);
+}
+
+function driveway(on: Surface, left: number, width: number) {
+  mix(on, left, 136, width, on.height - 136, WHITE, GRAY, 6);
+  box(on, left - 1, 137, 1, on.height, DARK);
+  box(on, left + width, 137, 1, on.height, DARK);
+}
+
+function flowers(on: Surface, left: number, right: number, top: number, high: number) {
+  for (let x = left; x < right; x += 6) {
+    const y = top + speck(x, 4) % high;
+    box(on, x, y, 1, 4, GREEN);
+    box(on, x - 1, y - 1, 3, 2, [PINK, WHITE, YELLOW][speck(x, 2) % 3]);
+  }
+}
+
+// Foliage too thick to walk through, with poison ivy in it.
+function thicket(on: Surface, left: number, right: number, foot: number) {
+  for (let x = left; x < right; x += 9) {
+    leaves(on, x, foot - 15 + speck(x, 1) % 5, 12, 15, GREEN, GREEN);
+  }
+  for (let x = left + 4; x < right - 4; x += 11) {
+    const y = foot - 21 + speck(x, 7) % 15;
+    for (const [dx, dy] of [[0, -2], [-3, 1], [3, 1]]) {
+      box(on, x + dx - 1, y + dy - 1, 3, 2, speck(x, dx) < 60 ? RED : PINK);
+    }
+  }
+}
+
+// All of Figwood Drive, from the preserve in the west to the far side of the
+// stop. Each stretch is 80 wide, and the page shows four of them at a time.
 export function drawStreet(on: Surface) {
   const { width } = on;
   // The sky, paler near the hills, with a few clouds.
   for (let y = 0; y < 48; y++) {
     mix(on, 0, y, width, 1, SKY, PALE, Math.min(15, Math.round(y / 2.6)));
   }
-  for (const [x, y, wide] of [[52, 9, 19], [70, 12, 14], [176, 6, 13], [190, 9, 20], [296, 13, 15]]) {
+  for (const [x, y, wide] of [[52, 12, 15], [152, 8, 20], [170, 11, 14], [292, 9, 19], [310, 12, 14], [416, 6, 13], [430, 9, 20], [536, 13, 15], [690, 8, 18], [704, 12, 13], [850, 7, 16], [905, 13, 20]]) {
     for (let dy = -4; dy <= 3; dy++) {
       for (let dx = -wide; dx <= wide; dx++) {
         if ((dx / wide) ** 2 + (dy / 4.5) ** 2 < 1) {
@@ -130,7 +200,7 @@ export function drawStreet(on: Surface) {
   }
   // The ridge, and then the trees along the creek behind the houses.
   for (let x = 0; x < width; x++) {
-    const ridge = Math.round(25 - 8 * Math.sin(x / 71 + 0.7) - 3 * Math.sin(x / 23));
+    const ridge = Math.round(25 - 8 * Math.sin((x - 240) / 71 + 0.7) - 3 * Math.sin((x - 240) / 23));
     for (let y = ridge; y < 60; y++) {
       dot(on, x, y, mixed(x, y, GREEN, CYAN, y === ridge ? 12 : 6));
     }
@@ -139,121 +209,276 @@ export function drawStreet(on: Surface) {
     leaves(on, x, 45 + speck(x, 3) % 7, 11, 9 + speck(x, 9) % 5, GREEN, GREEN);
   }
   // Lawns, right down to the road: there's no sidewalk here.
-  mix(on, 0, 56, width, 33, GREEN, LEAF, 5);
-  for (let y = 60; y < 89; y++) {
-    for (let x = 0; x < width; x++) {
-      if (speck(x, y) < 5) {
-        dot(on, x, y, speck(y, x) < 50 ? LEAF : BLACK);
-      }
-    }
+  lawn(on, 0, 56, width, 33, 5);
+
+  // The preserve, where the street ends. The trail goes up over the creek on an
+  // old plank.
+  trail(on, 40, 40, 89, 7);
+  for (let x = 0; x < 78; x++) {
+    const top = 63 + Math.round(Math.sin(x / 9));
+    box(on, x, top, 1, 9, GRAY);
+    mix(on, x, top + 2, 1, 5, BLUE, PALE, 4);
   }
+  box(on, 32, 61, 17, 13, BROWN);
+  box(on, 32, 61, 1, 13, BLACK);
+  box(on, 48, 61, 1, 13, BLACK);
+  for (let y = 64; y < 74; y += 4) {
+    box(on, 35 + y % 7, y, 8, 1, BLACK);
+  }
+  for (const [x, foot, wide] of [[5, 60, 12], [22, 54, 9], [58, 55, 9], [74, 60, 11], [7, 90, 9], [70, 88, 10]]) {
+    bush(on, x, foot, wide);
+  }
+  // The poo bag dispenser.
+  box(on, 28, 72, 1, 12, DARK);
+  box(on, 26, 68, 5, 6, GREEN);
+  box(on, 27, 71, 3, 1, WHITE);
+
+  // 002, where Patti gardens.
+  house(on, { left: 90, width: 58, foot: 72, high: 30, wall: [PINK, WHITE, 9], roof: [DARK, GRAY, 4], siding: true });
+  door(on, 113, 72, BLUE);
+  windowAt(on, 95, 49, 12, 12);
+  windowAt(on, 130, 49, 12, 12);
+  path(on, 114, 72);
+  bush(on, 98, 75, 7);
+  flowers(on, 90, 112, 78, 7);
+  flowers(on, 128, 154, 74, 11);
+
+  // 004. There's a parrot in the window.
+  house(on, { left: 170, width: 60, foot: 71, high: 30, wall: [GRAY, WHITE, 5], roof: [BLUE, BLACK, 6], siding: false });
+  door(on, 211, 71, BROWN);
+  windowAt(on, 177, 46, 24, 14);
+  stamp(on, parrot, 192, 59);
+  path(on, 212, 71);
+  bush(on, 178, 75, 8);
+  bush(on, 197, 75, 7);
 
   // 006: Nora's, with the path and the sprinkler.
-  house(on, { left: 8, width: 58, foot: 72, high: 30, wall: [YELLOW, WHITE, 8], roof: [RED, BLACK, 5], siding: true });
-  door(on, 31, 72, GREEN);
-  windowAt(on, 13, 49, 12, 12);
-  windowAt(on, 48, 49, 12, 12);
-  mix(on, 32, 72, 10, 17, GRAY, WHITE, 6);
-  bush(on, 16, 75, 8);
-  bush(on, 56, 75, 8);
-  box(on, 48, 80, 1, 5, DARK);
-  box(on, 46, 79, 5, 2, BLACK);
+  house(on, { left: 248, width: 58, foot: 72, high: 30, wall: [YELLOW, WHITE, 8], roof: [RED, BLACK, 5], siding: true });
+  door(on, 271, 72, GREEN);
+  windowAt(on, 253, 49, 12, 12);
+  windowAt(on, 288, 49, 12, 12);
+  path(on, 272, 72);
+  bush(on, 256, 75, 8);
+  bush(on, 296, 75, 8);
+  box(on, 288, 80, 1, 5, DARK);
+  box(on, 286, 79, 5, 2, BLACK);
 
   // 008, behind its low stone wall.
-  house(on, { left: 90, width: 62, foot: 70, high: 30, wall: [WHITE, GRAY, 3], roof: [DARK, BLACK, 6], siding: false });
-  door(on, 115, 70, RED);
-  windowAt(on, 96, 47, 13, 12);
-  windowAt(on, 133, 47, 13, 12);
-  bush(on, 101, 74, 7);
-  bush(on, 141, 74, 7);
-  mix(on, 86, 77, 70, 11, GRAY, DARK, 3);
+  house(on, { left: 330, width: 62, foot: 70, high: 30, wall: [WHITE, GRAY, 3], roof: [DARK, BLACK, 6], siding: false });
+  door(on, 355, 70, RED);
+  windowAt(on, 336, 47, 13, 12);
+  windowAt(on, 373, 47, 13, 12);
+  bush(on, 341, 74, 7);
+  bush(on, 381, 74, 7);
+  mix(on, 326, 77, 70, 11, GRAY, DARK, 3);
   for (let row = 0; row < 3; row++) {
     const y = 77 + row * 4;
-    box(on, 86, y, 70, 1, row ? DARK : WHITE);
-    for (let x = 88 + row * 4; x < 156; x += 9 + (x % 3)) {
+    box(on, 326, y, 70, 1, row ? DARK : WHITE);
+    for (let x = 328 + row * 4; x < 396; x += 9 + (x % 3)) {
       box(on, x, y + 1, 1, 3, DARK);
     }
   }
-  box(on, 86, 88, 70, 1, BLACK);
+  box(on, 326, 88, 70, 1, BLACK);
 
   // Trees across from the driveway.
-  tree(on, 181, 80, 28, 15);
-  tree(on, 213, 77, 24, 13);
-  bush(on, 197, 82, 8);
-  bush(on, 231, 82, 6);
+  tree(on, 421, 80, 28, 15);
+  tree(on, 453, 77, 24, 13);
+  bush(on, 437, 82, 8);
+  bush(on, 471, 82, 6);
 
   // 010, where Theo practices.
-  house(on, { left: 250, width: 62, foot: 72, high: 30, wall: [CYAN, GRAY, 8], roof: [BROWN, BLACK, 5], siding: true });
-  door(on, 292, 72, WHITE);
-  windowAt(on, 257, 48, 22, 13);
-  mix(on, 293, 72, 10, 17, GRAY, WHITE, 6);
-  bush(on, 262, 76, 9);
-  bush(on, 279, 76, 7);
+  house(on, { left: 490, width: 62, foot: 72, high: 30, wall: [CYAN, GRAY, 8], roof: [BROWN, BLACK, 5], siding: true });
+  door(on, 532, 72, WHITE);
+  windowAt(on, 497, 48, 22, 13);
+  path(on, 533, 72);
+  bush(on, 502, 76, 9);
+  bush(on, 519, 76, 7);
+
+  // 012. Every one of the eight cats is watching the street.
+  house(on, { left: 568, width: 64, foot: 71, high: 30, wall: [BROWN, RED, 6], roof: [DARK, BLACK, 4], siding: false });
+  door(on, 595, 71, CYAN);
+  for (const left of [572, 610]) {
+    windowAt(on, left, 46, 18, 14);
+    box(on, left, 46, 18, 14, BLUE);
+    box(on, left, 53, 18, 1, WHITE);
+    [0, 1, 2, 3].forEach(i => stamp(on, cat((i + left) % 5), left + 5 + (i % 2) * 9, i < 2 ? 53 : 60));
+  }
+  path(on, 596, 71);
+  bush(on, 574, 75, 6);
+  bush(on, 624, 75, 7);
+
+  // 014, very neat. One branch sticks out of the hedge, at dog height.
+  house(on, { left: 650, width: 60, foot: 70, high: 30, wall: [WHITE, YELLOW, 3], roof: [GREEN, BLACK, 7], siding: true });
+  door(on, 675, 70, BLACK);
+  windowAt(on, 655, 47, 13, 12);
+  windowAt(on, 692, 47, 13, 12);
+  path(on, 676, 70);
+  for (const [left, wide] of [[646, 27], [689, 25]]) {
+    mix(on, left, 76, wide, 11, GREEN, LEAF, 3);
+    box(on, left, 76, wide, 1, LEAF);
+    box(on, left, 87, wide, 1, BLACK);
+    box(on, left + wide - 1, 77, 1, 10, BLACK);
+  }
+  line(on, 714, 83, 722, 80, 0, BROWN);
+  box(on, 719, 78, 2, 2, LEAF);
+  box(on, 722, 80, 3, 2, LEAF);
+
+  // 016: Bowser is in the window, and there's a chair on the porch.
+  house(on, { left: 732, width: 64, foot: 71, high: 30, wall: [SKY, WHITE, 10], roof: [RED, DARK, 6], siding: true });
+  door(on, 760, 71, RED);
+  windowAt(on, 737, 46, 18, 14);
+  stamp(on, bowser, 746, 60);
+  box(on, 776, 50, 1, 21, WHITE);
+  box(on, 795, 50, 1, 21, WHITE);
+  mix(on, 756, 71, 41, 3, GRAY, WHITE, 8);
+  box(on, 756, 74, 41, 1, BLACK);
+  stamp(on, chair, 786, 72);
+  mix(on, 761, 75, 10, 14, GRAY, WHITE, 6);
+  bush(on, 740, 75, 7);
+  tree(on, 813, 80, 26, 12);
+  tree(on, 947, 79, 27, 13);
 
   // The road, and the lawns on Dogen's side.
-  box(on, 0, 89, width, 48, GRAY);
-  for (let y = 90; y < 136; y++) {
-    for (let x = 0; x < width; x++) {
-      if (speck(x, y) < 3) {
-        dot(on, x, y, speck(y, x) < 70 ? DARK : WHITE);
-      }
-    }
-  }
+  road(on, 0, 89, width, 48);
   box(on, 0, 89, width, 1, DARK);
-  for (let x = 6; x < width; x += 20) {
+  for (let x = 66; x < 826; x += 20) {
     box(on, x, 112, 11, 2, YELLOW);
     box(on, x, 114, 11, 1, DARK);
   }
   box(on, 0, 136, width, 1, DARK);
-  mix(on, 0, 137, width, on.height - 137, GREEN, LEAF, 6);
-  for (let y = 138; y < on.height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (speck(x, y) < 6) {
-        dot(on, x, y, speck(y, x) < 55 ? LEAF : BLACK);
-      }
-    }
-  }
+  lawn(on, 0, 137, width, on.height - 137, 6);
 
-  // The preserve comes right down to the road west of home: foliage with
-  // poison ivy all through it.
-  for (let x = 0; x < 84; x += 9) {
-    leaves(on, x, 153 + speck(x, 1) % 5, 12, 15, GREEN, GREEN);
+  // The street gives out at the preserve, and the trail carries on south.
+  trail(on, 40, 89, on.height, 13);
+  for (let y = 92; y < 168; y += 13) {
+    leaves(on, 4, y, 13, 11, GREEN, GREEN);
   }
-  for (let x = 4; x < 80; x += 11) {
-    const y = 147 + speck(x, 7) % 15;
-    for (const [dx, dy] of [[0, -2], [-3, 1], [3, 1]]) {
-      box(on, x + dx - 1, y + dy - 1, 3, 2, speck(x, dx) < 60 ? RED : PINK);
-    }
+  thicket(on, 0, 22, 170);
+  thicket(on, 66, 330, 168);
+  for (const y of [94, 107, 120, 133]) {
+    box(on, 57, y - 6, 3, 7, BROWN);
+    box(on, 57, y - 6, 3, 1, YELLOW);
+    box(on, 57, y + 1, 3, 1, BLACK);
   }
 
   // The walkway home, laid in slabs.
-  mix(on, 111, 136, 19, on.height - 136, WHITE, GRAY, 4);
-  box(on, 110, 137, 1, on.height, DARK);
-  box(on, 130, 137, 1, on.height, DARK);
+  mix(on, 351, 136, 19, on.height - 136, WHITE, GRAY, 4);
+  box(on, 350, 137, 1, on.height, DARK);
+  box(on, 370, 137, 1, on.height, DARK);
   for (let y = 145; y < on.height; y += 10) {
-    box(on, 111, y, 19, 1, DARK);
+    box(on, 351, y, 19, 1, DARK);
   }
 
   // The driveway: the Camry has one half, and the other is empty.
-  mix(on, 162, 136, 76, on.height - 136, WHITE, GRAY, 6);
-  box(on, 161, 137, 1, on.height, DARK);
-  box(on, 238, 137, 1, on.height, DARK);
-  box(on, 201, 138, 1, on.height, DARK);
-  mix(on, 208, 146, 12, 4, GRAY, DARK, 5);
+  driveway(on, 402, 76);
+  box(on, 441, 138, 1, on.height, DARK);
+  mix(on, 448, 146, 12, 4, GRAY, DARK, 5);
 
   // 003's front garden.
-  bush(on, 254, 168, 11);
-  bush(on, 312, 169, 12);
-  for (let x = 245; x < 320; x += 6) {
-    const y = 158 + speck(x, 4) % 8;
-    box(on, x, y, 1, 4, GREEN);
-    box(on, x - 1, y - 1, 3, 2, [PINK, WHITE, YELLOW][speck(x, 2) % 3]);
+  bush(on, 494, 168, 11);
+  bush(on, 552, 169, 12);
+  flowers(on, 485, 560, 158, 8);
+
+  // Bill's driveway at 005, and Ellis's at 007.
+  driveway(on, 574, 52);
+  bush(on, 566, 169, 8);
+  bush(on, 638, 168, 11);
+  driveway(on, 664, 34);
+  tree(on, 714, 172, 22, 13);
+
+  // Lotus Lane crosses at the stop. It goes down to the wooden bridge, and past
+  // the long fence at 009.
+  road(on, 832, 62, 96, on.height - 62);
+  box(on, 831, 62, 1, 27, DARK);
+  box(on, 928, 62, 1, 27, DARK);
+  box(on, 831, 137, 1, on.height, DARK);
+  box(on, 928, 137, 1, on.height, DARK);
+  for (const [top, bottom] of [[64, 84], [142, 168]]) {
+    for (let y = top; y < bottom; y += 9) {
+      box(on, 879, y, 2, 5, YELLOW);
+    }
   }
+  box(on, 834, 87, 44, 2, WHITE);
+  box(on, 882, 138, 44, 2, WHITE);
+  box(on, 827, 115, 3, 20, WHITE);
+  box(on, 930, 91, 3, 20, WHITE);
+  // The bridge, with the creek under it and the street going on up the hill.
+  for (let x = 796; x < width; x++) {
+    mix(on, x, 53 + Math.round(Math.sin(x / 9)), 1, 6, BLUE, PALE, 4);
+  }
+  for (let y = 30; y < 47; y++) {
+    const narrower = Math.round((47 - y) * 0.8);
+    box(on, 836 + narrower, y, 88 - narrower * 2, 1, GRAY);
+    if (y % 8 < 4) {
+      box(on, 879, y, 2, 1, YELLOW);
+    }
+  }
+  for (let y = 46; y < 63; y++) {
+    box(on, 832, y, 96, 1, y % 4 === 1 ? DARK : BROWN);
+  }
+  for (const x of [829, 928]) {
+    box(on, x, 41, 3, 22, YELLOW);
+    for (let y = 41; y < 63; y += 7) {
+      box(on, x - 1, y, 5, 3, BROWN);
+      box(on, x - 1, y + 3, 5, 1, BLACK);
+    }
+  }
+  for (let x = 726; x < 826; x += 6) {
+    box(on, x, 143, 5, on.height - 143, BROWN);
+    box(on, x + 1, 142, 3, 1, BROWN);
+    box(on, x + 5, 144, 1, on.height - 144, BLACK);
+    dot(on, x + 2, 147, BLACK);
+  }
+  box(on, 726, 151, 99, 1, BLACK);
+  bush(on, 946, 168, 12);
 }
 
+const garbageCan = [
+  '...0000...',
+  '.00888800.',
+  '0888888880',
+  '0777777770',
+  '.08787870.',
+  '.08787870.',
+  '.08787870.',
+  '.08787870.',
+  '.08787870.',
+  '.08787870.',
+  '.08787870.',
+  '.08888880.',
+  '..000000..',
+];
+const stopSign = [
+  '..44444..', '.4444444.', '444444444', '4F4F4F4F4', '444444444', '.4444444.', '..44444..',
+  ...Array<string>(20).fill('....F8...'),
+];
+
 // Things that people can walk behind. Each is drawn with its foot at `foot`.
-export const things = {
-  camry: { x: 182, foot: 176, picture: [
+// One the player can take names the item, and is there until they do.
+type Thing = { x: number; foot: number; picture: string[]; item?: string };
+export const things: Record<string, Thing> = {
+  westStopSign: { x: 823, foot: 145, picture: stopSign },
+  eastStopSign: { x: 937, foot: 90, picture: stopSign },
+  ferrari: { x: 604, foot: 170, picture: [
+    '..........88888888888888..........',
+    '........88EEEEEEEEEEEEEE88........',
+    '.......8E1111111111111111E8.......',
+    '......8E111B1111111111B111E8......',
+    '.....8EE11BB111111111BB1111EE8....',
+    '...88EEEEEEEEEEEEEEEEEEEEEEEE888..',
+    '..8EEEEEEEEEEEEEEEEEEEEEEEEEEEEE8.',
+    '..8EEE8888888888888888888888EEEE8.',
+    '..8EE444E44488888888888444E444EE8.',
+    '..8EE444E444EEEEEEEEEEE444E444EE8.',
+    '..86EEEEEEEEEEE8FFF8EEEEEEEEEEE68.',
+    '..86666666666668FFF86666666666668.',
+    '..800000888888888888888888000008..',
+    '...00000..77..........77..00000...',
+    '...00000..................00000...',
+  ] },
+  parkCan: { x: 18, foot: 86, picture: garbageCan },
+  stick: { x: 58, foot: 82, item: 'stick', picture: ['.6....6', '..6..6.', '...66..', '66666..', '......6'] },
+  camry: { x: 422, foot: 176, picture: [
     '......8888888888888888888888......',
     '....88FFFFFFFFFFFFFFFFFFFFFF88....',
     '...8FF1111111111111111111111FF8...',
@@ -288,29 +513,15 @@ export const things = {
     '.80000888888888888888888888800008.',
     '..0000......................0000..',
   ] },
-  garbageCan: { x: 231, foot: 163, picture: [
-    '...0000...',
-    '.00888800.',
-    '0888888880',
-    '0777777770',
-    '.08787870.',
-    '.08787870.',
-    '.08787870.',
-    '.08787870.',
-    '.08787870.',
-    '.08787870.',
-    '.08787870.',
-    '.08888880.',
-    '..000000..',
-  ] },
-  ball: { x: 218, foot: 158, picture: [
+  garbageCan: { x: 471, foot: 163, picture: garbageCan },
+  ball: { x: 458, foot: 158, item: 'rubber squeaky ball', picture: [
     '.444.',
     '4CC44',
     '4C444',
     '44444',
     '.444.',
   ] },
-  library: { x: 284, foot: 165, picture: [
+  library: { x: 524, foot: 165, picture: [
     '.......44.......',
     '.....444444.....',
     '...4444444444...',
@@ -336,7 +547,7 @@ export const things = {
     '......6660......',
     '.....A666A......',
   ] },
-} satisfies Record<string, { x: number; foot: number; picture: string[] }>;
+};
 
 // A body and the legs under it. The legs take turns: standing, then one step
 // and the other.
@@ -444,6 +655,13 @@ const walkerSide: Figure = {
   legs: playerSide.legs.map(legs => legs.map(row => row.replace(/1/g, '6'))),
 };
 
+// Bill, with white hair and a light blue sweater.
+const bill: Figure = {
+  body: playerSide.body.map((row, i) => (i < 3 ? row.replace(/4/g, i ? 'F' : '.') : row)
+    .replace(/6/g, 'F').replace(/1/g, i < 18 ? '3' : '8').replace(/9/g, 'B')),
+  legs: playerSide.legs.map(legs => legs.map(row => row.replace(/1/g, '8'))),
+};
+
 // Draws a picture with the middle of its bottom edge at a spot.
 function stamp(on: Surface, picture: string[], x: number, foot: number, flipped = false) {
   const width = Math.max(...picture.map(row => row.length));
@@ -480,17 +698,24 @@ export type Cast = {
   player: Standing;
   dogen: Standing & { upset: boolean; sitting: boolean };
   others: Standing[];
-  ball: boolean; // whether it's still lying there
+  taken: string[]; // what the player has picked up
 };
 
 // Draws everyone, and the things they can walk behind, from the far side of the
 // street to the near one. `beat` counts up as time goes by.
-export function drawCast(on: Surface, { player, dogen, others, ball }: Cast, beat: number) {
-  const layers: { foot: number; draw: () => void }[] = Object.entries(things)
-    .filter(([name]) => name !== 'ball' || ball)
-    .map(([, { x, foot, picture }]) => ({ foot, draw: () => stamp(on, picture, x, foot) }));
+export function drawCast(on: Surface, { player, dogen, others, taken }: Cast, beat: number) {
+  const layers: { foot: number; draw: () => void }[] = Object.values(things)
+    .filter(({ item }) => !item || !taken.includes(item))
+    .map(({ x, foot, picture }) => ({ foot, draw: () => stamp(on, picture, x, foot) }));
 
-  // Dogen, and the leash behind him from his collar to the player's hand.
+  // Bill, working a slim jim down the window of his own Ferrari.
+  layers.push({ foot: 163, draw: () => {
+    stamp(on, pose(bill, false, 0), 582, 163);
+    const push = Math.floor(beat / 4) % 3;
+    line(on, 588, 144 - push, 594, 157 - push, 0, DARK);
+  } });
+
+  // Dogen, and the leash back from his collar to the player's hand.
   const west = dogen.facing === 'west';
   const sideways = dogen.facing === 'east' || west;
   const hop = dogen.upset && beat % 2 ? 2 : 0;

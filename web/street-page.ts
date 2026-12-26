@@ -2,7 +2,7 @@
 // of the 1980s. The arrow keys walk, anything typed goes on the line at the
 // bottom, and what happens comes up in a window. street-walk.ts knows where
 // everyone is, and street-art.ts draws them.
-import { createStreetWalk, PICTURE, TICKS } from './street-walk.ts';
+import { createStreetWalk, DRAWING, PICTURE, screenAt, TICKS } from './street-walk.ts';
 import { drawText, LETTER, wrapText } from './pixel-font.ts';
 import { box, dot, drawCast, drawStreet, PALETTE, surface } from './street-art.ts';
 import type { Direction } from './game.ts';
@@ -23,9 +23,9 @@ const image = paint.createImageData(screen.width, screen.height);
 const dots = new DataView(image.data.buffer);
 const colors = PALETTE.map(color => parseInt(`${color.slice(1)}ff`, 16));
 
-const street = surface(PICTURE.width, PICTURE.height);
+const street = surface(DRAWING.width, DRAWING.height);
 drawStreet(street);
-const picture = surface(PICTURE.width, PICTURE.height);
+const picture = surface(DRAWING.width, DRAWING.height);
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 32);
 let walk = createStreetWalk(newSeed(), () => version);
@@ -86,9 +86,14 @@ function drawWindow(lines: string[]) {
 function draw(time: number) {
   const { player, dogen, others, place, mood, murmur, carrying } = walk.get();
   picture.pixels.set(street.pixels);
-  drawCast(picture, { player, dogen, others, ball: !carrying.includes('rubber squeaky ball') }, Math.floor(time / 130));
+  drawCast(picture, { player, dogen, others, taken: carrying }, Math.floor(time / 130));
   screen.pixels.fill(0);
-  screen.pixels.set(picture.pixels, BAR * screen.width);
+  // Only the part the player is in. Walking off its edge turns to the next one.
+  const left = screenAt(player.x) * PICTURE.width;
+  for (let y = 0; y < PICTURE.height; y++) {
+    const from = y * DRAWING.width + left;
+    screen.pixels.set(picture.pixels.subarray(from, from + PICTURE.width), (BAR + y) * screen.width);
+  }
   box(screen, 0, 0, screen.width, BAR - 1, 15);
   write(place, 4, 1, 0);
   const long = `Dogen’s mood: ${dogenContent.moods[mood]}`;

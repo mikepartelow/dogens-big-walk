@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { createStreetWalk, PICTURE, zoneAt } from '../street-walk.ts';
+import { createStreetWalk, DRAWING, screenAt, zoneAt } from '../street-walk.ts';
 import { canDraw, wrapText } from '../web/pixel-font.ts';
 import { dogenPicture } from '../web/dogen-art.ts';
 import { PALETTE, surface, drawCast, drawStreet, things } from '../web/street-art.ts';
@@ -42,7 +42,7 @@ test('it opens at the foot of the walkway, with Dogen on his leash and the husky
     assert.deepEqual(settle(walk), []);
     assert.deepEqual(at(walk), { room: 'street', side: 'south' });
     assert.deepEqual(zoneAt(walk.get().player), at(walk));
-    assert.ok(husky(walk)! > 240 && husky(walk)! < PICTURE.width);
+    assert.equal(screenAt(husky(walk)!), screenAt(walk.get().player.x));
   }
 });
 
@@ -91,7 +91,7 @@ test('from across the street the husky goes by', () => {
     assert.deepEqual(settle(walk), []);
   }
   assert.ok(!walk.get().dogen.upset);
-  assert.ok(husky(walk)! < 0);
+  assert.ok(husky(walk)! < walk.get().player.x - 80);
 });
 
 test('typing a move walks the player there', () => {
@@ -193,13 +193,13 @@ test('the pictures use only the sixteen colors', () => {
   for (const { picture } of Object.values(things)) {
     assert.ok(picture.every(row => /^[0-9A-F.]+$/.test(row) && row.length === picture[0].length));
   }
-  const on = surface(PICTURE.width, PICTURE.height);
+  const on = surface(DRAWING.width, DRAWING.height);
   drawStreet(on);
   for (const facing of ['north', 'south', 'east', 'west'] as const) {
     for (const upset of [true, false]) {
       for (let beat = 0; beat < 4; beat++) {
         const who = { x: 100, y: 120, facing, walking: true };
-        drawCast(on, { player: who, dogen: { ...who, upset, sitting: false }, others: [who], ball: true }, beat);
+        drawCast(on, { player: who, dogen: { ...who, upset, sitting: false }, others: [who], taken: [] }, beat);
       }
     }
   }
@@ -245,5 +245,74 @@ test('Dogen is drawn whole, whatever he is doing', () => {
         assert.ok(picture.every(row => /^[0-9A-F.]+$/.test(row) && row.length === picture[0].length));
       }
     }
+  }
+});
+
+// Walks to a place along the street, waiting for whoever is in the way.
+function walkTo(walk: Walk, way: Direction, room: string): string[] {
+  const read: string[] = [];
+  for (let i = 0; i < 30 && at(walk).room !== room; i++) {
+    const { room: from } = at(walk);
+    read.push(...hold(walk, way, () => at(walk).room !== from));
+  }
+  assert.equal(at(walk).room, room);
+  return read;
+}
+
+test('all of Figwood Drive can be walked, a screen at a time', () => {
+  const walk = createStreetWalk(2);
+  const screen = () => screenAt(walk.get().player.x);
+  assert.equal(screen(), 1);
+  hold(walk, 'north');
+  walkTo(walk, 'east', 'figwood005');
+  assert.equal(screen(), 1);
+  walkTo(walk, 'east', 'stopEast');
+  assert.equal(screen(), 2);
+  assert.match(hold(walk, 'east').join(' '), /Dogen sits/);
+  walkTo(walk, 'west', 'figwoodWest1');
+  assert.equal(screen(), 0);
+  walkTo(walk, 'west', 'preserveEntrance');
+  settle(walk);
+});
+
+test('the trail goes up to the plank, and Dogen refuses to go south', () => {
+  const walk = createStreetWalk(2);
+  hold(walk, 'north');
+  walkTo(walk, 'west', 'preserveEntrance');
+  hold(walk, 'west', () => walk.get().player.x <= 41);
+  assert.match(hold(walk, 'south').join(' '), /Dogen sits/);
+  assert.deepEqual(at(walk).room, 'preserveEntrance');
+  hold(walk, 'north', () => at(walk).room === 'plank');
+  assert.equal(at(walk).room, 'plank');
+  walk.type('take the stick');
+  settle(walk);
+  assert.ok(walk.get().carrying.length > 1);
+  assert.ok(streetContent.edge.includes(hold(walk, 'north').at(-1)!));
+  assert.equal(at(walk).room, 'plank');
+});
+
+test('Lotus Lane goes on from the stop, but not in the picture', () => {
+  const walk = createStreetWalk(2);
+  hold(walk, 'north');
+  walkTo(walk, 'east', 'stop');
+  hold(walk, 'east', () => walk.get().player.x > 850);
+  assert.ok(streetContent.edge.includes(hold(walk, 'north').at(-1)!));
+  assert.deepEqual(at(walk), { room: 'stop', side: 'north' });
+  // The dogs behind the fence at 009.
+  hold(walk, 'south', () => at(walk).side === 'south');
+  assert.ok(hold(walk, 'south').length);
+  assert.deepEqual(at(walk), { room: 'stop', side: 'south' });
+});
+
+test('Dogen walks ahead of the player, whichever way they go', () => {
+  const walk = createStreetWalk(1);
+  hold(walk, 'north');
+  for (const [way, axis, sign] of [['east', 'x', 1], ['west', 'x', -1], ['east', 'x', 1], ['south', 'y', 1], ['north', 'y', -1]] as const) {
+    for (let i = 0; i < 12; i++) {
+      walk.tick(way);
+    }
+    const { player, dogen } = walk.get();
+    assert.ok((dogen[axis] - player[axis]) * sign > 1, way);
+    settle(walk);
   }
 });

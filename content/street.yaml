@@ -1,5 +1,5 @@
-# The street picture: Figwood Drive outside home, drawn, with the arrow keys to
-# walk and a line to type on. Edit this file, then run `npm run build` (or
+# The street picture: Figwood Drive from the preserve to the four-way stop,
+# drawn, with the arrow keys to walk and a line to type on. Edit this file, then run `npm run build` (or
 # `npm run content`) to regenerate content/generated/street.json.
 #
 # The rules, and everything else the player reads, are the same as in the text
@@ -11,7 +11,22 @@
 # start    who else is out, and where they are before the opening.
 # edge     what the player reads on the way out of the picture, one after another.
 
-rooms: [ figwoodWest1, street, drivewayMouth, figwood003, walkway, parkingSpace ]
+rooms:
+  - preserveEntrance
+  - plank
+  - figwoodWest3
+  - figwoodWest2
+  - figwoodWest1
+  - street
+  - walkway
+  - drivewayMouth
+  - parkingSpace
+  - figwood003
+  - figwood005
+  - figwood007
+  - figwood009
+  - stop
+  - stopEast
 
 opening:
   - leash dogen

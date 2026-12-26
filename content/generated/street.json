@@ -1,11 +1,20 @@
 {
   "rooms": [
+    "preserveEntrance",
+    "plank",
+    "figwoodWest3",
+    "figwoodWest2",
     "figwoodWest1",
     "street",
-    "drivewayMouth",
-    "figwood003",
     "walkway",
-    "parkingSpace"
+    "drivewayMouth",
+    "parkingSpace",
+    "figwood003",
+    "figwood005",
+    "figwood007",
+    "figwood009",
+    "stop",
+    "stopEast"
   ],
   "opening": [
     "leash dogen",
