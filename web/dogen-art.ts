@@ -1,9 +1,10 @@
 // Dogen, drawn from photos of him: long black and charcoal hair with silver
-// running through it, a silver brow, a brown beard, amber eyes, slim legs, a
+// running through it, a silver brow and beard, amber eyes, slim legs, a
 // plume of a tail, and two big black ears that don't agree with each other.
 // What makes him look like himself is his self-importance (Mike, 2026-12-26),
 // so his chest is out, his tail is up, and when he stands still he turns and
-// looks straight at whoever is watching.
+// looks straight at whoever is watching. There's no brown on him: he's black and
+// gray (Mike, 2026-12-26).
 //
 // He's half the size of a husky (Mike, 2026-12-26), so there are few pixels to
 // do it in. One hex digit a pixel, and a dot for nothing. Each part is drawn once and put
@@ -14,35 +15,35 @@ const lookingOut = [
   '......00.',
   '.00..000.',
   '0000.080.',
-  '0.8F7F80.',
-  '.8707078.',
-  '.80E7E08.',
-  '.8770778.',
-  '.6600066.',
-  '..66066..',
-  '...6.6...',
+  '0.8F8F80.',
+  '.8808088.',
+  '.80E8E08.',
+  '.8870788.',
+  '.8700078.',
+  '..87078..',
+  '...8.8...',
 ];
 const profile = [
   '.0.......',
   '.00.00...',
   '.08000...',
-  '.0887F.00',
-  '.870E6600',
-  '.8776666.',
-  '.877666..',
-  '..87666..',
-  '...6.6...',
+  '.0888F.00',
+  '.880E8800',
+  '.8887888.',
+  '.888878..',
+  '..88788..',
+  '...8.8...',
 ];
 const barking = [
   '.0.......',
   '.00......',
   '.08000...',
-  '.0887F.00',
-  '.870E6600',
-  '.8776F...',
-  '.8766CC..',
-  '..87666F.',
-  '...6666..',
+  '.0888F.00',
+  '.880E8800',
+  '.8878F...',
+  '.8888CC..',
+  '..88788F.',
+  '...8888..',
 ];
 
 // From the side, without the head: up to the neck.
