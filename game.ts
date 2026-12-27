@@ -1344,11 +1344,9 @@ function message(text: string): ActionResult & { kind: 'message' } {
 // never gets fed up, so a test of anything else can wander for as long as it
 // likes. With `scaryCorner` off Dogen isn't scared of the dogs on the corner, so
 // a test can go south from the stop without finding their toy. With `cars` off
-// nobody has parked on the street, which is how the street picture has it. It
-// also has the big dogs' toy where the player can get to it (`toyAt`), and no
-// fog after Bill's key (`fogAfter`), because the rest of the trail isn't drawn.
+// nobody has parked on the street, which is how the street picture has it.
 export function createGame(random = Math.random, npcStarts?: readonly NpcStart[],
-  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true, toyAt, fogAfter = true }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean; toyAt?: RoomId; fogAfter?: boolean } = {}) {
+  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean } = {}) {
   let location: RoomId = 'entryway';
   // Which side of the current room's road the player is on. Undefined off
   // the roads.
@@ -1788,7 +1786,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   // and where. `yellsHeard` moves the yelling on to its next line.
   const cornerName = oneOf(corner.names);
   const toy = oneOf(corner.toys);
-  const toyRoom = toyAt ?? oneOf(corner.toyRooms);
+  const toyRoom = oneOf(corner.toyRooms);
   const toyName = toy.toy.replace(/^an? /, '');
   let muttersHeard = 0;
   let yellsHeard = Math.floor(random() * corner.yells.length);
@@ -2542,7 +2540,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
       }
       handOver(ferrari);
       leaveOnPorch('ferrari');
-      fogComing = fogAfter;
+      fogComing = true;
       upsetDogen(npcContent.calmingTurns, 'revving');
       return message(give.key);
     }

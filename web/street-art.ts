@@ -1,9 +1,9 @@
-// Everything drawn in the street picture: Figwood Drive looking north from
-// home, in the sixteen colors a computer had in 1988. The background is drawn
+// Everything drawn in the street picture: the whole neighborhood, looking north
+// from home, in the sixteen colors a computer had in 1988. The background is drawn
 // once by code, and whoever is walking around comes from the little pictures
 // below, one letter or digit a pixel. All of it was made for this game.
 import type { Direction } from './game.ts';
-import { LOTUS } from '../street-walk.ts';
+import { LOTUS, PICTURE, RIDGE, TRAIL } from '../street-walk.ts';
 import { dogenPicture } from './dogen-art.ts';
 
 // The EGA palette, in its usual order, so a pixel's hex digit is its color.
@@ -149,6 +149,28 @@ function trail(on: Surface, middle: number, top: number, bottom: number, wide: n
   for (let y = top; y < bottom; y++) {
     const left = middle - wide - speck(y, 5) % 3;
     mix(on, left, y, middle + wide + speck(y, 6) % 3 - left, 1, BROWN, YELLOW, 4);
+  }
+}
+
+// The same, going along: `at` gives its middle and how far it is to the edge.
+function trailAlong(on: Surface, left: number, right: number, at: (x: number) => [middle: number, half: number]) {
+  for (let x = left; x < right; x++) {
+    const [middle, half] = at(x);
+    const top = Math.round(middle - half - speck(x, 5) % 3);
+    const high = Math.round(middle + half + speck(x, 6) % 3) - top;
+    mix(on, x, top, 1, high, BROWN, YELLOW, 4);
+    dot(on, x, top + high, BLACK);
+  }
+}
+
+// Small stones, on a trail.
+function gravel(on: Surface, left: number, top: number, width: number, height: number) {
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) {
+      if (speck(x, y) < 3 && on.pixels[y * on.width + x] === BROWN) {
+        dot(on, x, y, speck(y, x) < 50 ? BLACK : GRAY);
+      }
+    }
   }
 }
 
@@ -551,17 +573,19 @@ function drawHill(on: Surface, left: number) {
 function drawHilltop(on: Surface, left: number) {
   backdrop(on, left, 320, [[left + 100, 9, 20], [left + 214, 12, 15], [left + 230, 8, 12]]);
   lawn(on, left, 88, 320, 80, 5);
-  // The trail comes in along the ridge, over some wooden steps.
-  for (let x = left; x < left + 82; x++) {
-    mix(on, x, 78 + Math.round(Math.sin(x / 11) * 2), 1, 11, BROWN, YELLOW, 4);
+  // The trail comes in along the ridge, over some wooden steps. No two of them
+  // are the same height.
+  for (const x of [6, 20, 36, 52, 68]) {
+    bush(on, left + x, 72, 10);
   }
-  for (const [i, high] of [5, 9, 4, 7].entries()) {
-    box(on, left + 26 + i * 9, 76 - (i % 3) * 2, 7, 11 + high, BROWN);
-    box(on, left + 26 + i * 9, 76 - (i % 3) * 2, 7, 1, YELLOW);
-    box(on, left + 33 + i * 9, 77 - (i % 3) * 2, 1, 10 + high, BLACK);
-  }
-  for (const x of [6, 18, 70]) {
-    bush(on, left + x, 74, 9);
+  trailAlong(on, left, left + 84, () => [84, 14]);
+  for (const [i, high] of [3, 7, 2, 5, 1].entries()) {
+    const x = left + 18 + i * 11;
+    box(on, x, 71 - high, 9, 28, BROWN);
+    box(on, x, 71 - high, 9, 1, YELLOW);
+    box(on, x + 2, 77 - high + i, 5, 1, BLACK);
+    box(on, x + 9, 72 - high, 1, 27, BLACK);
+    box(on, x, 98 - high, 9, high + 1, BLACK);
   }
   tree(on, left + 284, 84, 30, 15);
   tree(on, left + 306, 90, 26, 12);
@@ -685,6 +709,107 @@ function drawCoopYard(on: Surface, left: number) {
   }
 }
 
+// The trail up from the plank, through the trees. The creek is down to the right.
+function drawTrailUp(on: Surface, left: number) {
+  backdrop(on, left, 320, [[left + 70, 10, 16], [left + 240, 8, 20], [left + 256, 12, 13]]);
+  lawn(on, left, 60, 320, 108, 4);
+  for (let y = 64; y < on.height; y++) {
+    // The creek, coming down beside it.
+    const x = left + 262 + Math.round(Math.sin(y / 13) * 8 - (y - 64) / 5);
+    const wide = 8 + Math.round((y - 64) / 9);
+    box(on, x - 2, y, wide + 4, 1, y % 5 ? GRAY : DARK);
+    mix(on, x, y, wide, 1, BLUE, PALE, 4);
+  }
+  const middle = (y: number) => left + 160 + Math.round(Math.sin(y / 15) * 4);
+  // It goes out of sight between the trees at the top.
+  for (let y = 36; y < on.height; y++) {
+    const half = y < 58 ? 8 + (y - 36) * 0.75 : 25;
+    const start = Math.round(middle(y) - half - speck(y, 5) % 3);
+    const wide = Math.round(middle(y) + half + speck(y, 6) % 3) - start;
+    mix(on, start, y, wide, 1, BROWN, YELLOW, 4);
+    dot(on, start + wide, y, BLACK);
+  }
+  gravel(on, left + 125, 40, 70, 128);
+  for (const [x, foot, high, wide] of [[24, 84, 34, 17], [66, 78, 30, 15], [106, 74, 30, 14], [212, 72, 28, 13], [292, 86, 34, 17],
+    [44, 116, 38, 19], [98, 110, 34, 16], [308, 126, 36, 17], [16, 152, 40, 19], [78, 156, 42, 20]]) {
+    tree(on, left + x, foot, high, wide);
+  }
+  for (const [x, foot, wide] of [[118, 92, 9], [120, 128, 10], [122, 164, 11], [204, 96, 8], [206, 134, 9], [206, 166, 10], [50, 164, 12]]) {
+    bush(on, left + x, foot, wide);
+  }
+}
+
+// The ridge, two screens of it: the bend, where the trail comes up from below, the
+// fallen log, the clearing, the overlook, and the near end of the steps. It's wide
+// at both ends, and single track between.
+function drawRidge(on: Surface, left: number) {
+  const width = 640;
+  const bend = left + 56;
+  backdrop(on, left, width, [[left + 90, 9, 18], [left + 230, 12, 14], [left + 372, 8, 21], [left + 392, 12, 14], [left + 540, 10, 17]]);
+  lawn(on, left, 60, width, 108, 4);
+  // The foliage behind, which thins out at the clearing.
+  for (let x = left - 4; x < left + width + 8; x += 12) {
+    const thin = x > left + 326 && x < left + 420;
+    if (!thin) {
+      leaves(on, x, 78 + speck(x, 1) % 7, 13, 15, GREEN, GREEN);
+      leaves(on, x + 6, 90 + speck(x, 2) % 4, 10, 8);
+    }
+  }
+  for (const x of [20, 84, 128, 176, 226, 268, 306, 436, 478, 530, 588, 628]) {
+    tree(on, left + x, 88 + speck(x, 4) % 5, 36 + speck(x, 6) % 8, 15);
+  }
+  // Down past the trail is the creek, and past that the far side of the roofs on
+  // Dogen's side of Figwood Drive.
+  for (let x = left + 84; x < left + width; x++) {
+    // It turns down the hill at the bend, the same as the trail.
+    const top = 146 + Math.round(Math.sin(x / 19) * 2 + Math.max(0, left + 124 - x) ** 2 / 60);
+    box(on, x, top - 1, 1, 9, GRAY);
+    mix(on, x, top, 1, 6, BLUE, PALE, 4);
+  }
+  for (const [x, wide, one, two] of [[196, 30, BLUE, BLACK], [276, 34, RED, BLACK], [348, 40, BROWN, RED], [452, 34, DARK, BLACK], [508, 32, GREEN, BLACK], [574, 34, RED, DARK]]) {
+    for (let i = 0; i < 9; i++) {
+      mix(on, left + x + i, 167 - i, wide - i * 2, 1, one, two, 5);
+    }
+  }
+  // Home, with the white Camry beside it.
+  box(on, left + 394, 161, 15, 7, WHITE);
+  box(on, left + 396, 158, 11, 4, WHITE);
+  box(on, left + 397, 159, 9, 2, BLUE);
+  box(on, left + 394, 165, 15, 1, GRAY);
+
+  // The trail.
+  for (let y = RIDGE; y < on.height; y++) {
+    const start = bend - 22 - speck(y, 5) % 3;
+    mix(on, start, y, bend + 22 + speck(y, 6) % 3 - start, 1, BROWN, YELLOW, 4);
+  }
+  const from = left + 150;
+  const to = left + 560;
+  trailAlong(on, bend - 22, left + width, x => {
+    const wide = Math.max(0, 1 - (x - from + 24) / 24, 1 - (to + 24 - x) / 24);
+    return [RIDGE + 1, 9 + 11 * Math.min(1, wide)];
+  });
+  mix(on, bend - 20, RIDGE + 14, 40, 12, BROWN, YELLOW, 4);
+  gravel(on, bend - 24, RIDGE - 22, width, 77);
+  // Foliage around the outside of the bend.
+  for (const [x, foot, wide] of [[6, 112, 13], [22, 98, 11], [12, 138, 14], [18, 166, 14]]) {
+    bush(on, left + x, foot, wide);
+  }
+  // And along the edge, but for the clearing and a gap at the overlook.
+  for (const [x, wide] of [[94, 8], [122, 10], [146, 8], [172, 9], [290, 9], [312, 8], [434, 8], [452, 10], [528, 10], [550, 8], [582, 9], [612, 10]]) {
+    bush(on, left + x, 143 + speck(x, 3) % 4, wide);
+  }
+  // The log, worn smooth on top.
+  const log = left + 206;
+  box(on, log, 126, 56, 10, BROWN);
+  mix(on, log, 126, 56, 3, BROWN, YELLOW, 9);
+  box(on, log + 2, 136, 54, 1, BLACK);
+  for (const [x, y, wide] of [[8, 131, 12], [26, 133, 9], [40, 130, 11]]) {
+    box(on, log + x, y, wide, 1, BLACK);
+  }
+  leaves(on, log + 57, 131, 4, 6, YELLOW, YELLOW);
+  box(on, log + 56, 129, 3, 4, BROWN);
+}
+
 // Everything that stays put.
 export function drawStreet(on: Surface) {
   drawFigwood(on);
@@ -692,6 +817,8 @@ export function drawStreet(on: Surface) {
   drawHilltop(on, LOTUS.top);
   drawYard(on, LOTUS.yard);
   drawCoopYard(on, LOTUS.coop);
+  drawTrailUp(on, TRAIL.hill);
+  drawRidge(on, TRAIL.west);
 }
 
 const garbageCan = [
@@ -806,14 +933,24 @@ export const things: Record<string, Thing> = {
 export const loose: Record<string, Thing> = {
   'rubber squeaky ball': { x: 458, foot: 158, picture: ['.444.', '4CC44', '4C444', '44444', '.444.'] },
   stick: { x: 58, foot: 82, picture: ['.6....6', '..6..6.', '...66..', '66666..', '......6'] },
-  'dog toy': { x: 66, foot: 128, picture: [] },
+  'pine cone': { x: TRAIL.east + 196, foot: 127, picture: ['..6..', '.686.', '68686', '86868', '.686.'] },
   'chicken feed': { x: LOTUS.top + 218, foot: 96, picture: [
     '..E....E..', '...EEEE...', '...6666...', '..EEEEEE..', '.EEEEEEEE.', '.EE4444EE.', '.EE4EE4EE.', '.EE4444EE.', '.EEEEEEEE.', '.6EEEEEE6.', '..666666..',
   ] },
   egg: { x: LOTUS.coop + 216, foot: 112, picture: ['.FF.', 'FFFF', 'FFF7', '.77.'] },
 };
 
-// The big dogs' toy is different on each walk.
+// Where the big dogs' toy can be: the rooms in corner.yaml.
+export const toySpots: Record<string, { x: number; foot: number }> = {
+  preserveEntrance: { x: 66, foot: 128 },
+  uphillTrail: { x: TRAIL.hill + 194, foot: 114 },
+  trailBend: { x: TRAIL.west + 88, foot: 141 },
+  ridgeLog: { x: TRAIL.west + 186, foot: 130 },
+  ridgeClearing: { x: TRAIL.east + 46, foot: 130 },
+  ridgeSteps: { x: LOTUS.top + 10, foot: 108 },
+};
+
+// It's different on each walk.
 export const toys: Record<string, string[]> = {
   rope: ['F........F', '.F7F7F7FF.', 'F.7F7F7F.F'],
   football: ['..6666..', '.666666.', '66FFFF66', '.66.666.', '..6.66..'],
@@ -1022,16 +1159,66 @@ export type Cast = {
   dogen: Standing & { upset: boolean; sitting: boolean };
   others: Standing[];
   // What's lying around, and how it is with the chickens and Bill.
-  things: { loose: { item: string; name: string }[]; coop: { open: boolean; chickensIn: boolean }; keyGiven: boolean };
+  things: { loose: { item: string; name: string; room: string }[]; coop: { open: boolean; chickensIn: boolean }; keyGiven: boolean };
 };
+
+// The fog, over one screen of the drawing. `thick` is out of 16, and it goes by the
+// other way as they come through it. There's a little shape to it, so that
+// the player can tell they're getting somewhere.
+export function drawFog(on: Surface, left: number, thick: number, drift: { x: number; y: number }, beat: number) {
+  for (let y = 0; y < PICTURE.height; y++) {
+    for (let x = 0; x < PICTURE.width; x++) {
+      if (thick >= 16 || pattern[(y & 3) * 4 + (x & 3)] < thick) {
+        const [far, down] = [x + drift.x + beat / 6, (y + drift.y) * 2.2];
+        const shape = Math.sin(far / 31 + Math.sin(down / 43) * 1.4) + Math.sin(down / 27 + Math.sin(far / 57) * 1.7);
+        dot(on, left + x, y, mixed(x, y, WHITE, GRAY, Math.round(4 + shape * 3)));
+      }
+    }
+  }
+}
+
+// What there is in the middle of it: the player, Dogen and the leash, and the
+// garbage can when they're next to it.
+export function drawInFog(on: Surface, { player, dogen }: Pick<Cast, 'player' | 'dogen'>, byTheCan: boolean, beat: number) {
+  const layers = theTwoOfThem(player, dogen, beat);
+  if (byTheCan) {
+    layers.push({ foot: player.y - 3, draw: () => stamp(on, garbageCan, player.x - 17, player.y - 3) });
+  }
+  drawLayers(on, layers);
+}
+
+type Layer = { foot: number; draw: (on: Surface) => void };
+const drawLayers = (on: Surface, layers: Layer[]) => layers.sort((a, b) => a.foot - b.foot).forEach(({ draw }) => draw(on));
+
+function theTwoOfThem(player: Cast['player'], dogen: Cast['dogen'], beat: number): Layer[] {
+  const layers: Layer[] = [];
+  // Dogen, and the leash back from his collar to the player's hand.
+  const west = dogen.facing === 'west';
+  const sideways = dogen.facing === 'east' || west;
+  const hop = dogen.upset && beat % 2 ? 2 : 0;
+  layers.push({ foot: dogen.y, draw: on => {
+    shadow(on, dogen.x, dogen.y, sideways ? 7 : 4);
+    stamp(on, dogenPicture(dogen, beat), dogen.x, dogen.y - hop, west);
+  } });
+  const handSide = player.facing === 'west' ? -4 : player.facing === 'east' ? 4 : dogen.x < player.x ? -5 : 5;
+  layers.push({ foot: dogen.y - 0.5, draw: on =>
+    line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -2 : 2) : 0), dogen.y - 9 - hop, dogen.upset ? 0 : 3, PINK) });
+
+  layers.push({ foot: player.y, draw: on => {
+    const figure = player.facing === 'north' ? playerBack : player.facing === 'south' ? playerFront : playerSide;
+    shadow(on, player.x, player.y, 7);
+    stamp(on, pose(figure, player.walking, beat), player.x, player.y, player.facing === 'west');
+  } });
+  return layers;
+}
 
 // Draws everyone, and the things they can walk behind, from the far side of the
 // street to the near one. `beat` counts up as time goes by.
 export function drawCast(on: Surface, { player, dogen, others, things: { loose: lying, coop, keyGiven } }: Cast, beat: number) {
-  const layers: { foot: number; draw: () => void }[] = [
+  const layers: Layer[] = [
     ...Object.values(things),
-    ...lying.filter(({ item }) => item in loose).map(({ item, name }) => item === 'dog toy'
-      ? { ...loose[item], picture: toys[name.split(' ').at(-1)!] ?? toys.bone } : loose[item]),
+    ...lying.flatMap(({ item, name, room }) => item === 'dog toy'
+      ? { ...toySpots[room], picture: toys[name.split(' ').at(-1)!] } : loose[item] ?? []),
   ].map(({ x, foot, picture }) => ({ foot, draw: () => stamp(on, picture, x, foot) }));
 
   layers.push({ foot: 105, draw: () => drawCoop(on, LOTUS.coop + 252, 105, coop) });
@@ -1056,23 +1243,7 @@ export function drawCast(on: Surface, { player, dogen, others, things: { loose: 
     line(on, 588, 144 - push, 594, 157 - push, 0, DARK);
   } });
 
-  // Dogen, and the leash back from his collar to the player's hand.
-  const west = dogen.facing === 'west';
-  const sideways = dogen.facing === 'east' || west;
-  const hop = dogen.upset && beat % 2 ? 2 : 0;
-  layers.push({ foot: dogen.y, draw: () => {
-    shadow(on, dogen.x, dogen.y, sideways ? 7 : 4);
-    stamp(on, dogenPicture(dogen, beat), dogen.x, dogen.y - hop, west);
-  } });
-  const handSide = player.facing === 'west' ? -4 : player.facing === 'east' ? 4 : dogen.x < player.x ? -5 : 5;
-  layers.push({ foot: dogen.y - 0.5, draw: () =>
-    line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -2 : 2) : 0), dogen.y - 9 - hop, dogen.upset ? 0 : 3, PINK) });
-
-  layers.push({ foot: player.y, draw: () => {
-    const figure = player.facing === 'north' ? playerBack : player.facing === 'south' ? playerFront : playerSide;
-    shadow(on, player.x, player.y, 7);
-    stamp(on, pose(figure, player.walking, beat), player.x, player.y, player.facing === 'west');
-  } });
+  layers.push(...theTwoOfThem(player, dogen, beat));
 
   for (const { x, y, facing, walking } of others) {
     const back = facing === 'west' ? 1 : -1;
@@ -1084,5 +1255,5 @@ export function drawCast(on: Surface, { player, dogen, others, things: { loose: 
       stamp(on, pose(husky, walking, beat), x, y, facing === 'west');
     } });
   }
-  layers.sort((a, b) => a.foot - b.foot).forEach(({ draw }) => draw());
+  drawLayers(on, layers);
 }

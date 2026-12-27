@@ -2,6 +2,12 @@
   "rooms": [
     "preserveEntrance",
     "plank",
+    "uphillTrail",
+    "trailBend",
+    "ridgeLog",
+    "ridgeClearing",
+    "ridge",
+    "ridgeSteps",
     "figwoodWest3",
     "figwoodWest2",
     "figwoodWest1",
@@ -40,7 +46,6 @@
       "side": "south"
     }
   ],
-  "toyAt": "preserveEntrance",
   "edge": [
     "Nobody has drawn that part of the neighborhood yet.",
     "It’s all still blank paper over there."

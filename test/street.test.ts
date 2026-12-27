@@ -7,10 +7,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { createStreetWalk, DRAWING, screenAt, zoneAt } from '../street-walk.ts';
 import { canDraw, wrapText } from '../web/pixel-font.ts';
 import { dogenPicture } from '../web/dogen-art.ts';
-import { PALETTE, surface, drawCast, drawStreet, loose, things, toys } from '../web/street-art.ts';
+import { PALETTE, surface, drawCast, drawStreet, loose, things, toys, toySpots } from '../web/street-art.ts';
 import type { Direction } from '../game.ts';
 import { seededRandom, seeds } from './helpers.ts';
 import cornerContent from '../content/generated/corner.json' with { type: 'json' };
+import fogContent from '../content/generated/fog.json' with { type: 'json' };
 import streetContent from '../content/generated/street.json' with { type: 'json' };
 
 type Walk = ReturnType<typeof createStreetWalk>;
@@ -156,8 +157,13 @@ test('wherever the keys lead, the player is drawn where the game has them', () =
   for (const seed of seeds) {
     const random = seededRandom(seed);
     const walk = createStreetWalk(seed);
-    // Half of them start on Lotus Lane.
-    if (seed % 2) {
+    // A third of them start on Lotus Lane, and a third on the trail.
+    if (seed % 3 === 2) {
+      ['cross', 'wait', 'wait', 'wait', 'west', 'west', 'west', 'west', 'north', 'north', 'north', 'east'].forEach(line => {
+        walk.type(line);
+        settle(walk);
+      });
+    } else if (seed % 3) {
       ['cross', 'east', 'east', 'east', 'east', 'east', 'east', 'north', 'north', 'north'].forEach(line => {
         walk.type(line);
         settle(walk);
@@ -295,8 +301,8 @@ test('the trail goes up to the plank, and Dogen refuses to go south', () => {
   walk.type('take the stick');
   settle(walk);
   assert.ok(walk.get().carrying.length > 1);
-  assert.ok(streetContent.edge.includes(hold(walk, 'north').at(-1)!));
-  assert.equal(at(walk).room, 'plank');
+  walkTo(walk, 'north', 'uphillTrail');
+  assert.equal(at(walk).side, zoneAt(walk.get().player)!.side);
 });
 
 // Types a list of commands, a line each or with commas, and reads what comes up.
@@ -320,8 +326,6 @@ test('the arrow keys go up Lotus Lane to the cul-de-sac and back, a screen at a 
     screens.push(screen());
   }
   assert.deepEqual(screens, [2, 4, 4, 5, 5]);
-  assert.ok(streetContent.edge.includes(hold(walk, 'west').at(-1)!));
-  assert.equal(at(walk).room, 'culDeSac');
   hold(walk, 'east', () => walk.get().player.x > 1600 + 135);
   walkTo(walk, 'south', 'bridge');
   assert.equal(screen(), 2);
@@ -344,51 +348,146 @@ test('yelling from across the street comes up once', () => {
   assert.match(typed(walk, 'north, listen'), /014/);
 });
 
-test('four quests can be done in the picture, and there is no fog after them', () => {
+test('the trail goes all the way around, and is single track along the ridge', () => {
+  const walk = createStreetWalk(2);
+  const screens: number[] = [];
+  const go = (way: Direction, room: string) => {
+    walkTo(walk, way, room);
+    const { room: drawn, side } = zoneAt(walk.get().player)!;
+    assert.deepEqual({ room: drawn, side }, at(walk));
+    screens.push(screenAt(walk.get().player.x));
+  };
+  hold(walk, 'north');
+  walkTo(walk, 'west', 'preserveEntrance');
+  hold(walk, 'west', () => walk.get().player.x <= 41);
+  go('north', 'plank');
+  go('north', 'uphillTrail');
+  // Holding the key on a side keeps to it, around the bend too.
+  hold(walk, 'west', () => at(walk).side === 'uphill');
+  assert.equal(at(walk).side, 'uphill');
+  go('north', 'trailBend');
+  assert.equal(at(walk).side, 'uphill');
+  hold(walk, 'north');
+  go('east', 'ridgeLog');
+  assert.equal(at(walk).side, undefined);
+  walk.type('cross the trail');
+  assert.match(settle(walk).join(' '), /single track/);
+  go('east', 'ridgeClearing');
+  go('east', 'ridge');
+  walk.type('take the pine cone');
+  settle(walk);
+  assert.ok(walk.get().carrying.includes('pine cone'));
+  go('east', 'ridgeSteps');
+  hold(walk, 'north');
+  assert.equal(at(walk).side, 'uphill');
+  go('east', 'culDeSac');
+  assert.deepEqual(screens, [0, 8, 9, 9, 10, 10, 10, 5]);
+  // And back, by typing.
+  for (const [line, room] of [['west', 'ridgeSteps'], ['west', 'ridge'], ['west', 'ridgeClearing'], ['west', 'ridgeLog'], ['west', 'trailBend'], ['downhill', 'uphillTrail'], ['cross the trail', 'uphillTrail'], ['south', 'plank'], ['south', 'preserveEntrance']]) {
+    walk.type(line);
+    settle(walk);
+    assert.equal(at(walk).room, room, line);
+    const { room: drawn, side } = zoneAt(walk.get().player)!;
+    assert.deepEqual({ room: drawn, side }, at(walk), line);
+  }
+});
+
+// Plays the first four quests, by typing, up to Bill's engine.
+function fourQuests(walk: Walk, seed: number) {
+  // The husky may be in the way, so try until each step is made.
+  const go = (lines: string) => lines.split(', ').forEach(line => {
+    const [way, room] = line.split(' ');
+    for (let i = 0; i < 12 && at(walk).room !== room; i++) {
+      typed(walk, way);
+    }
+    assert.equal(at(walk).room, room, `seed ${seed}, ${line}`);
+    const { room: drawn, side } = zoneAt(walk.get().player)!;
+    assert.deepEqual({ room: drawn, side }, at(walk), line);
+    if (cornerContent.toyRooms.includes(room) && !walk.get().carrying.includes('dog toy')) {
+      typed(walk, 'take all');
+    }
+  });
+  typed(walk, 'cross, wait, wait, wait, wait');
+  go('west figwoodWest1, west figwoodWest2, west figwoodWest3, west preserveEntrance, north plank, north uphillTrail, north trailBend, east ridgeLog, east ridgeClearing, east ridge, east ridgeSteps, east culDeSac');
+  assert.ok(walk.get().carrying.includes('dog toy'));
+  typed(walk, 'take the feed');
+  go('south lotusHill3, south lotusHill2, south lotusHill1, south bridge, south stop');
+  const cross = (side: string) => {
+    for (let i = 0; i < 6 && (at(walk).side !== side || walk.get().dogen.upset); i++) {
+      typed(walk, at(walk).side === side ? 'wait' : 'cross');
+    }
+    assert.equal(at(walk).side, side);
+  };
+  cross('south');
+  assert.match(typed(walk, 'throw the toy over the fence'), /barking stops/);
+  go('south cornerYard, south cornerYardEnd, south coop');
+  assert.ok(!walk.get().things.coop.chickensIn);
+  typed(walk, 'put the feed in the coop, close the coop, take the egg');
+  assert.deepEqual(walk.get().things.coop, { open: false, chickensIn: true });
+  assert.ok(walk.get().carrying.includes('egg'));
+  go('north cornerYardEnd, north cornerYard, north stop, west figwood009, west figwood007');
+  cross('north');
+  typed(walk, 'give walter the egg, give him the egg');
+  assert.ok(walk.get().carrying.includes('car key'));
+  go('west figwood005');
+  cross('south');
+  typed(walk, 'give bill the key');
+  assert.ok(walk.get().things.keyGiven);
+}
+
+test('all five quests can be done in the picture, and Dogen leads the way out of the fog', () => {
+  const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' } as const;
   for (const seed of [2, 3, 4]) {
     const walk = createStreetWalk(seed);
-    typed(walk, 'cross, wait, wait, wait, wait, west, west, west, west');
-    typed(walk, 'take all');
-    assert.ok(walk.get().carrying.includes('dog toy'));
-    // Whoever is out may be in the way, so try until each step is made.
-    const go = (lines: string) => lines.split(', ').forEach(line => {
-      const [way, room] = line.split(' ');
-      for (let i = 0; i < 12 && at(walk).room !== room; i++) {
-        typed(walk, way);
+    fourQuests(walk, seed);
+    assert.equal(walk.get().fog.level, 0);
+    const read: string[] = [];
+    for (let i = 0; i < 4 && !walk.get().fog.level; i++) {
+      walk.wait();
+      read.push(...settle(walk));
+    }
+    // What calmed him is still read before the fog.
+    assert.ok(read.at(-2) && read.at(-1)!.startsWith('By the time Dogen is calm again'), read.join('\n'));
+    const { fog, place, others } = walk.get();
+    assert.deepEqual([fog.level, fog.cover, place, others], [16, 0, 'Fog', []]);
+    // Dogen is out ahead, and walking toward him follows him.
+    const lead = (): Direction => {
+      const { player, dogen } = walk.get();
+      return Math.abs(dogen.x - player.x) > 15 ? (dogen.x > player.x ? 'east' : 'west') : dogen.y < player.y ? 'north' : 'south';
+    };
+    assert.equal(lead(), 'east');
+    const there = at(walk);
+    assert.ok(fogContent.lost.includes(hold(walk, opposite[lead()])[0]));
+    assert.deepEqual(at(walk), there);
+    const arrivals: string[] = [];
+    const ways: Direction[] = [];
+    for (let i = 0; i < 40 && walk.get().fog.level; i++) {
+      const way = lead();
+      const [first] = i % 2 ? hold(walk, way) : (walk.type('follow dogen'), settle(walk));
+      if (fogContent.places.some(({ arrive }) => arrive === first)) {
+        arrivals.push(first);
+        ways.push(way);
+      } else if (walk.get().fog.level) {
+        walk.wait();
+        settle(walk);
+      } else {
+        assert.equal(first, fogContent.lifts);
       }
-      assert.equal(at(walk).room, room, `seed ${seed}, ${line}`);
-      const { room: drawn, side } = zoneAt(walk.get().player)!;
-      assert.deepEqual({ room: drawn, side }, at(walk), line);
-    });
-    go('east figwoodWest3, east figwoodWest2, east figwoodWest1, east street, east drivewayMouth, east figwood003, east figwood005, east figwood007, east figwood009, east stop');
-    if (at(walk).side === 'north') {
-      typed(walk, 'cross');
+      assert.equal(walk.get().fog.byTheCan, at(walk).room === 'plank');
     }
-    assert.match(typed(walk, 'throw the toy over the fence'), /barking stops/);
-    go('north bridge, north lotusHill1, north lotusHill2, north lotusHill3, north culDeSac');
-    typed(walk, 'take the feed');
-    go('south lotusHill3, south lotusHill2, south lotusHill1, south bridge, south stop, south cornerYard, south cornerYardEnd, south coop');
-    assert.ok(!walk.get().things.coop.chickensIn);
-    typed(walk, 'put the feed in the coop, close the coop, take the egg');
-    assert.deepEqual(walk.get().things.coop, { open: false, chickensIn: true });
-    assert.ok(walk.get().carrying.includes('egg'));
-    go('north cornerYardEnd, north cornerYard, north stop, west figwood009, west figwood007');
-    if (at(walk).side === 'south') {
-      typed(walk, 'cross');
-    }
-    typed(walk, 'give walter the egg, give him the egg');
-    assert.ok(walk.get().carrying.includes('car key'));
-    go('west figwood005');
-    if (at(walk).side === 'north') {
-      typed(walk, 'cross');
-    }
-    typed(walk, 'give bill the key, wait, wait, wait');
-    assert.ok(walk.get().things.keyGiven);
-    assert.match(walk.get().place, /Figwood/);
+    assert.deepEqual(arrivals, fogContent.places.map(({ arrive }) => arrive));
+    assert.deepEqual(ways, ['east', 'east', 'east', 'north', 'north', 'north', 'west', 'west', 'west', 'west', 'south', 'south', 'east']);
+    // The sun is out, at the foot of the walkway.
+    assert.equal(at(walk).room, 'street');
+    assert.deepEqual(zoneAt(walk.get().player), at(walk));
+    // He pulls toward home from here on, but not in a window.
+    assert.deepEqual(hold(walk, 'east', () => at(walk).room === 'drivewayMouth'), []);
+    assert.match(walk.get().murmur, /^Dogen .*(home|west|tired)/);
   }
 });
 
 test('everything lying around has a picture', () => {
+  assert.deepEqual(Object.keys(toySpots).sort(), [...cornerContent.toyRooms].sort());
   for (const { toy } of cornerContent.toys) {
     assert.ok(toys[toy.split(' ').at(-1)!], toy);
   }

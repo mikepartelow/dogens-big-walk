@@ -1,6 +1,5 @@
-# The street picture: Figwood Drive from the preserve to the four-way stop, and
-# Lotus Lane from the cul-de-sac to the chickens, drawn, with the arrow keys to
-# walk and a line to type on. Edit this file, then run `npm run build` (or
+# The street picture: Figwood Drive, Lotus Lane and the ridge trail, drawn, with
+# the arrow keys to walk and a line to type on. Edit this file, then run `npm run build` (or
 # `npm run content`) to regenerate content/generated/street.json.
 #
 # The rules, and everything else the player reads, are the same as in the text
@@ -10,12 +9,17 @@
 # rooms    the rooms that can be walked to in the picture.
 # opening  what happens before it opens, a typed line at a time.
 # start    who else is out, and where they are before the opening.
-# toyAt    where the big dogs' toy is: somewhere in the picture, for now.
 # edge     what the player reads on the way out of the picture, one after another.
 
 rooms:
   - preserveEntrance
   - plank
+  - uphillTrail
+  - trailBend
+  - ridgeLog
+  - ridgeClearing
+  - ridge
+  - ridgeSteps
   - figwoodWest3
   - figwoodWest2
   - figwoodWest1
@@ -47,8 +51,6 @@ opening:
 
 start:
   - { kind: husky, route: street, room: figwood009, step: -1, side: south }
-
-toyAt: preserveEntrance
 
 edge:
   - Nobody has drawn that part of the neighborhood yet.

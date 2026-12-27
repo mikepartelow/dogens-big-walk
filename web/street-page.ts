@@ -4,7 +4,7 @@
 // everyone is, and street-art.ts draws them.
 import { createStreetWalk, DRAWING, PICTURE, screenAt, TICKS } from './street-walk.ts';
 import { drawText, LETTER, wrapText } from './pixel-font.ts';
-import { box, dot, drawCast, drawStreet, PALETTE, surface } from './street-art.ts';
+import { box, dot, drawCast, drawFog, drawInFog, drawStreet, PALETTE, surface } from './street-art.ts';
 import type { Direction } from './game.ts';
 import dogenContent from './content/generated/dogen.json' with { type: 'json' };
 
@@ -84,12 +84,19 @@ function drawWindow(lines: string[]) {
 }
 
 function draw(time: number) {
-  const { player, dogen, others, place, mood, murmur, things } = walk.get();
+  const { player, dogen, others, place, mood, murmur, things, fog } = walk.get();
+  const beat = Math.floor(time / 130);
   picture.pixels.set(street.pixels);
-  drawCast(picture, { player, dogen, others, things }, Math.floor(time / 130));
+  drawCast(picture, { player, dogen, others, things }, beat);
   screen.pixels.fill(0);
   // Only the part the player is in. Walking off its edge turns to the next one.
   const left = screenAt(player.x) * PICTURE.width;
+  if (fog.level) {
+    // It's behind the two of them, until it closes over them too.
+    drawFog(picture, left, fog.level, fog.drift, beat);
+    drawInFog(picture, { player, dogen }, fog.byTheCan, beat);
+    drawFog(picture, left, fog.cover, fog.drift, beat);
+  }
   for (let y = 0; y < PICTURE.height; y++) {
     const from = y * DRAWING.width + left;
     screen.pixels.set(picture.pixels.subarray(from, from + PICTURE.width), (BAR + y) * screen.width);
