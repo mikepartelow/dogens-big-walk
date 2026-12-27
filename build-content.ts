@@ -9,7 +9,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
-export const contentFiles = ['rooms', 'objects', 'sightings', 'npcs', 'dogen', 'poop', 'player', 'corner', 'chickens', 'egg', 'ferrari', 'fog', 'porch', 'about', 'friendly'] as const;
+export const contentFiles = ['rooms', 'objects', 'sightings', 'npcs', 'dogen', 'poop', 'player', 'corner', 'chickens', 'egg', 'ferrari', 'fog', 'porch', 'about', 'friendly', 'street'] as const;
 
 // Returns the JSON text for content/<name>.yaml.
 export function convert(name: (typeof contentFiles)[number]): string {

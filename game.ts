@@ -926,10 +926,10 @@ type DogenSource = Pick<typeof dogenContent, 'visitor' | 'moods' | 'distract' | 
 // in the description, and `wont` answers whatever the player tries instead
 // of waiting. `then` runs when the beat comes up, for what comes of it.
 // `things` can be examined while he's stopped.
-type Beat = { line: string; doing: string; wont: string; then?: () => string[] };
+type Beat = { line: string; doing: string; wont: string; marks?: boolean; then?: () => string[] };
 // `after` runs once he's done, unless something cut the stop short.
 type StopKind = 'sniff' | 'lizard' | 'snake' | 'salamander' | 'stick';
-type Stop = { kind: StopKind; beats: Beat[]; done: string; things: Examinable[]; waved?: boolean };
+type Stop = { kind: StopKind; beats: Beat[]; done: string; things: Examinable[]; sniffs?: string; waved?: boolean };
 
 // Exported so the tests can check that a broken edit is caught.
 export function loadDogen(source: DogenSource = dogenContent): void {
@@ -1343,9 +1343,11 @@ function message(text: string): ActionResult & { kind: 'message' } {
 // place of the ones the walk would roll. With `playerMood` off the player
 // never gets fed up, so a test of anything else can wander for as long as it
 // likes. With `scaryCorner` off Dogen isn't scared of the dogs on the corner, so
-// a test can go south from the stop without finding their toy.
+// a test can go south from the stop without finding their toy. With `cars` off
+// nobody has parked on the street, which is how the street picture has it.
+// `salamander` puts the one in the garage there without any of Dogen's other stops.
 export function createGame(random = Math.random, npcStarts?: readonly NpcStart[],
-  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean } = {}) {
+  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true, salamander: withSalamander = withStops }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean; salamander?: boolean } = {}) {
   let location: RoomId = 'entryway';
   // Which side of the current room's road the player is on. Undefined off
   // the roads.
@@ -1612,6 +1614,9 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     } else if (random() < CAR_CHANCE) {
       parkedCars.set(roomId, { kind: 'car', side: parking === 'near' ? near : far });
     }
+  }
+  if (!cars) {
+    parkedCars.clear();
   }
 
   // The player reaches a stretch at one end and stays at that end, even when
@@ -2056,8 +2061,8 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   }
 
   // Stops Dogen where he is, and returns what the player reads about it.
-  function stopDogen(kind: StopKind, beats: Beat[], done: string, things: Examinable[] = []): string {
-    dogen.stop = { kind, beats, done, things };
+  function stopDogen(kind: StopKind, beats: Beat[], done: string, things: Examinable[] = [], sniffs?: string): string {
+    dogen.stop = { kind, beats, done, things, sniffs };
     rested = 0;
     return beats[0].line;
   }
@@ -2206,15 +2211,22 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   function maybeStop(arrived: boolean): string | undefined {
     const { stops } = dogenContent;
     const { sniff, lizard, snake, salamander, stick } = stops;
-    if (!withStops) {
-      return undefined;
-    }
     const lunge = (kind: 'lizard' | 'snake' | 'salamander', start: string, things: Examinable[] = []) => {
       changePlayerMood(kind);
       const { doing, wont, least, most } = stops[kind];
       const more = moreLines(stops[kind].more, between([least, most]) - 1);
       return stopDogen(kind, [start, ...more].map(line => ({ line, doing, wont })), stops.ready, things);
     };
+    if (arrived && withSalamander && salamanderHere && location === salamander.room) {
+      salamanderHere = false;
+      return lunge('salamander', salamander.start, [
+        { words: ['salamander'], detail: salamander.detail },
+        { words: ['crack', 'wall', 'crack in the wall'], detail: salamander.crack },
+      ]);
+    }
+    if (!withStops) {
+      return undefined;
+    }
     // A lizard in plain sight on this side never gets away with it.
     const sunning = lizards.findIndex(lizard => samePlace(lizard, { room: location, side }));
     if (sunning >= 0) {
@@ -2232,13 +2244,6 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     }
     if (!arrived) {
       return undefined;
-    }
-    if (salamanderHere && location === salamander.room) {
-      salamanderHere = false;
-      return lunge('salamander', salamander.start, [
-        { words: ['salamander'], detail: salamander.detail },
-        { words: ['crack', 'wall', 'crack in the wall'], detail: salamander.crack },
-      ]);
     }
     const { road } = rooms[location];
     if (road && roads[road].mapStyle !== 'trail') {
@@ -2297,12 +2302,12 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     const more = moreLines(sniff.more, between([sniff.least, sniff.most]) - 1 + Number(fresh));
     const beats: Beat[] = [fresh ? sniff.fresh : sniff.start, ...more].map(line => ({ line: fill(line), doing, wont }));
     if (marks) {
-      beats.push({ line: fill(sniff.mark), doing: fill(sniff.doingMark), wont: wontMark, then: marked });
+      beats.push({ line: fill(sniff.mark), doing: fill(sniff.doingMark), wont: wontMark, marks: true, then: marked });
       if (random() < sniff.sniffsAgain) {
         beats.push({ line: fill(sniff.again), doing: fill(sniff.doingAgain), wont });
       }
     }
-    return stopDogen('sniff', beats, ready);
+    return stopDogen('sniff', beats, ready, [], thing);
   }
 
   // What comes of him marking something here.
@@ -2687,8 +2692,10 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
       heading,
       // Dogen, for the interfaces: whether he's on the leash, how many turns
       // it will still take to calm him, and what the title bar shows.
-      // `stop` is what he's stopped to do, if anything.
-      dogen: { ...dogen, stop: dogen.stop && { kind: dogen.stop.kind, doing: dogen.stop.beats[0].doing } },
+      // `stop` is what he's stopped to do, if anything. `sniffs` is the thing he
+      // sniffs, as dogen.yaml has it, `marks` is while he marks it, and `wont` is what
+      // the player reads on trying to go.
+      dogen: { ...dogen, stop: dogen.stop && { kind: dogen.stop.kind, doing: dogen.stop.beats[0].doing, wont: dogen.stop.beats[0].wont, sniffs: dogen.stop.sniffs, marks: Boolean(dogen.stop.beats[0].marks) } },
       player: { ...player },
       // What the player reads about him here. Out on a walk it goes without
       // saying that he's along, unless the leash is hanging on something.
@@ -2717,6 +2724,25 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
       // While the fog lasts: whether the player has a question to answer, and
       // whether Dogen is standing still.
       fog: undefined as { asking: boolean; held: boolean } | undefined,
+    };
+  }
+
+  // Everyone else in the neighborhood and where they are, seen or not. For an
+  // interface that draws more of the street than the player's own stretch.
+  function getOthers(): { kind: NpcKind; room: RoomId; side?: string; heading: Direction }[] {
+    return fog ? [] : npcs.filter(npc => !npc.away)
+      .map(npc => ({ kind: npc.kind, room: npc.room, side: npc.side, heading: npcHeading(npc) }));
+  }
+
+  // What's lying around the neighborhood and how things stand there, seen or
+  // not, for the same kind of interface. `item` is the name in objects.yaml, and
+  // `name` what the player calls it.
+  function getThings() {
+    return {
+      loose: portableItems.filter(item => item.name !== 'leash' && !item.endless)
+        .flatMap(item => liesIn(item).map(room => ({ item: item.name, name: itemName(item), room }))),
+      coop: { open: coopOpen, chickensIn },
+      keyGiven: keyGiven(),
     };
   }
 
@@ -3911,7 +3937,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     return message(`You don’t see a way to “${place}” from here.`);
   }
 
-  return { act, getScene, getMap, inspectObject, readObject, findWay, namesToy, namesItem };
+  return { act, getScene, getOthers, getThings, getMap, inspectObject, readObject, findWay, namesToy, namesItem };
 }
 
 // The way someone is headed: along their route, or out past the end of it. The

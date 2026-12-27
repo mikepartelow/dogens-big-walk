@@ -1,0 +1,11 @@
+{
+  "start": [
+    {
+      "kind": "husky",
+      "route": "street",
+      "room": "figwood009",
+      "step": -1,
+      "side": "south"
+    }
+  ]
+}

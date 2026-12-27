@@ -1,0 +1,12 @@
+# The street picture: the whole neighborhood and home, drawn, with the arrow keys
+# to walk and a line to type on. Edit this file, then run `npm run build` (or
+# `npm run content`) to regenerate content/generated/street.json.
+#
+# The rules, and everything else the player reads, are the same as in the text
+# game. How the picture is laid out is in street-walk.ts, and what it looks
+# like is in web/street-art.ts.
+#
+# start    who else is out, and where they are when the walk begins, indoors.
+
+start:
+  - { kind: husky, route: street, room: figwood009, step: -1, side: south }
