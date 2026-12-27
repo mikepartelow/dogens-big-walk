@@ -23,7 +23,7 @@ const streetContent = 'content/generated/street.json';
 const content = readdirSync('content/generated').sort().map(name => `content/generated/${name}`);
 
 // Module specifiers starting with ./ are relative to the importing file's
-// URL, which an inlined module does not have. Rewrite './game.ts' to the
+// URL, which an inlined module does not have. Rewrite './game.ts' or '../game.ts' to the
 // plain name 'game.ts' so the import map can supply it.
 function moduleName(path: string) {
   return path.replace(/^web\//, '');
@@ -44,7 +44,7 @@ function makePage(html: string, modules: string[], content: string[]) {
   }
   for (const path of modules) {
     const code = stripTypeScriptTypes(readFileSync(path, 'utf8'))
-      .replace(/from '\.\/([^']+)'/g, "from '$1'");
+      .replace(/from '\.\.?\/([^']+)'/g, "from '$1'");
     imports[moduleName(path)] = dataUrl('text/javascript', code);
   }
   const start = moduleName(modules.at(-1)!);

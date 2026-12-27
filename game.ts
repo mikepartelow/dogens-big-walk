@@ -1344,9 +1344,11 @@ function message(text: string): ActionResult & { kind: 'message' } {
 // never gets fed up, so a test of anything else can wander for as long as it
 // likes. With `scaryCorner` off Dogen isn't scared of the dogs on the corner, so
 // a test can go south from the stop without finding their toy. With `cars` off
-// nobody has parked on the street, which is how the street picture has it.
+// nobody has parked on the street, which is how the street picture has it. It
+// also has the big dogs' toy where the player can get to it (`toyAt`), and no
+// fog after Bill's key (`fogAfter`), because the rest of the trail isn't drawn.
 export function createGame(random = Math.random, npcStarts?: readonly NpcStart[],
-  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean } = {}) {
+  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true, toyAt, fogAfter = true }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean; toyAt?: RoomId; fogAfter?: boolean } = {}) {
   let location: RoomId = 'entryway';
   // Which side of the current room's road the player is on. Undefined off
   // the roads.
@@ -1786,7 +1788,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   // and where. `yellsHeard` moves the yelling on to its next line.
   const cornerName = oneOf(corner.names);
   const toy = oneOf(corner.toys);
-  const toyRoom = oneOf(corner.toyRooms);
+  const toyRoom = toyAt ?? oneOf(corner.toyRooms);
   const toyName = toy.toy.replace(/^an? /, '');
   let muttersHeard = 0;
   let yellsHeard = Math.floor(random() * corner.yells.length);
@@ -2540,7 +2542,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
       }
       handOver(ferrari);
       leaveOnPorch('ferrari');
-      fogComing = true;
+      fogComing = fogAfter;
       upsetDogen(npcContent.calmingTurns, 'revving');
       return message(give.key);
     }
@@ -2729,6 +2731,18 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   function getOthers(): { kind: NpcKind; room: RoomId; side?: string; heading: Direction }[] {
     return fog ? [] : npcs.filter(npc => !npc.away)
       .map(npc => ({ kind: npc.kind, room: npc.room, side: npc.side, heading: npcHeading(npc) }));
+  }
+
+  // What's lying around the neighborhood and how things stand there, seen or
+  // not, for the same kind of interface. `item` is the name in objects.yaml, and
+  // `name` what the player calls it.
+  function getThings() {
+    return {
+      loose: portableItems.filter(item => item.name !== 'leash' && !item.endless)
+        .flatMap(item => liesIn(item).map(room => ({ item: item.name, name: itemName(item), room }))),
+      coop: { open: coopOpen, chickensIn },
+      keyGiven: keyGiven(),
+    };
   }
 
   // What the minimap shows: the visited rooms around the player, out to
@@ -3922,7 +3936,7 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     return message(`You don’t see a way to “${place}” from here.`);
   }
 
-  return { act, getScene, getOthers, getMap, inspectObject, readObject, findWay, namesToy, namesItem };
+  return { act, getScene, getOthers, getThings, getMap, inspectObject, readObject, findWay, namesToy, namesItem };
 }
 
 // The way someone is headed: along their route, or out past the end of it. The

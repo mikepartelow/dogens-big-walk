@@ -14,7 +14,15 @@
     "figwood007",
     "figwood009",
     "stop",
-    "stopEast"
+    "stopEast",
+    "bridge",
+    "lotusHill1",
+    "lotusHill2",
+    "lotusHill3",
+    "culDeSac",
+    "cornerYard",
+    "cornerYardEnd",
+    "coop"
   ],
   "opening": [
     "leash dogen",
@@ -32,6 +40,7 @@
       "side": "south"
     }
   ],
+  "toyAt": "preserveEntrance",
   "edge": [
     "Nobody has drawn that part of the neighborhood yet.",
     "It’s all still blank paper over there."

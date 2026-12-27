@@ -84,9 +84,9 @@ function drawWindow(lines: string[]) {
 }
 
 function draw(time: number) {
-  const { player, dogen, others, place, mood, murmur, carrying } = walk.get();
+  const { player, dogen, others, place, mood, murmur, things } = walk.get();
   picture.pixels.set(street.pixels);
-  drawCast(picture, { player, dogen, others, taken: carrying }, Math.floor(time / 130));
+  drawCast(picture, { player, dogen, others, things }, Math.floor(time / 130));
   screen.pixels.fill(0);
   // Only the part the player is in. Walking off its edge turns to the next one.
   const left = screenAt(player.x) * PICTURE.width;
@@ -95,9 +95,11 @@ function draw(time: number) {
     screen.pixels.set(picture.pixels.subarray(from, from + PICTURE.width), (BAR + y) * screen.width);
   }
   box(screen, 0, 0, screen.width, BAR - 1, 15);
-  write(place, 4, 1, 0);
+  // A long name for a place leaves less room for the mood, and then loses its end.
+  const fits = (name: string, end: string) => (name.length + end.length + 3) * LETTER.width <= screen.width;
   const long = `Dogen’s mood: ${dogenContent.moods[mood]}`;
-  const feeling = (place.length + long.length + 3) * LETTER.width > screen.width ? long.replace('’s mood', '') : long;
+  const feeling = fits(place, long) ? long : long.replace('’s mood', '');
+  write(fits(place, feeling) ? place : place.split(' · ')[0], 4, 1, 0);
   write(feeling, screen.width - feeling.length * LETTER.width - 3, 1, 0);
   // What's being typed, and only the end of it when it's long.
   const typed = input.value.slice(-(LINE + 5));
