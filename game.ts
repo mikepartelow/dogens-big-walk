@@ -1344,9 +1344,10 @@ function message(text: string): ActionResult & { kind: 'message' } {
 // never gets fed up, so a test of anything else can wander for as long as it
 // likes. With `scaryCorner` off Dogen isn't scared of the dogs on the corner, so
 // a test can go south from the stop without finding their toy. With `cars` off
-// nobody has parked on the street, which is how the street picture has it.
+// nobody has parked on the street, which is how the street picture has it. It
+// also has the salamander in the garage without any of Dogen's other stops.
 export function createGame(random = Math.random, npcStarts?: readonly NpcStart[],
-  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean } = {}) {
+  { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true, salamander: withSalamander = withStops }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean; salamander?: boolean } = {}) {
   let location: RoomId = 'entryway';
   // Which side of the current room's road the player is on. Undefined off
   // the roads.
@@ -2210,15 +2211,22 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   function maybeStop(arrived: boolean): string | undefined {
     const { stops } = dogenContent;
     const { sniff, lizard, snake, salamander, stick } = stops;
-    if (!withStops) {
-      return undefined;
-    }
     const lunge = (kind: 'lizard' | 'snake' | 'salamander', start: string, things: Examinable[] = []) => {
       changePlayerMood(kind);
       const { doing, wont, least, most } = stops[kind];
       const more = moreLines(stops[kind].more, between([least, most]) - 1);
       return stopDogen(kind, [start, ...more].map(line => ({ line, doing, wont })), stops.ready, things);
     };
+    if (arrived && withSalamander && salamanderHere && location === salamander.room) {
+      salamanderHere = false;
+      return lunge('salamander', salamander.start, [
+        { words: ['salamander'], detail: salamander.detail },
+        { words: ['crack', 'wall', 'crack in the wall'], detail: salamander.crack },
+      ]);
+    }
+    if (!withStops) {
+      return undefined;
+    }
     // A lizard in plain sight on this side never gets away with it.
     const sunning = lizards.findIndex(lizard => samePlace(lizard, { room: location, side }));
     if (sunning >= 0) {
@@ -2236,13 +2244,6 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     }
     if (!arrived) {
       return undefined;
-    }
-    if (salamanderHere && location === salamander.room) {
-      salamanderHere = false;
-      return lunge('salamander', salamander.start, [
-        { words: ['salamander'], detail: salamander.detail },
-        { words: ['crack', 'wall', 'crack in the wall'], detail: salamander.crack },
-      ]);
     }
     const { road } = rooms[location];
     if (road && roads[road].mapStyle !== 'trail') {

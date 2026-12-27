@@ -3,8 +3,9 @@
 // once by code, and whoever is walking around comes from the little pictures
 // below, one letter or digit a pixel. All of it was made for this game.
 import type { Direction } from './game.ts';
-import { LOTUS, PICTURE, RIDGE, TRAIL } from '../street-walk.ts';
+import { BOX, CRACK, HOME, LOTUS, PICTURE, RIDGE, TRAIL } from '../street-walk.ts';
 import { dogenPicture } from './dogen-art.ts';
+import { drawText } from './pixel-font.ts';
 
 // The EGA palette, in its usual order, so a pixel's hex digit is its color.
 export const PALETTE = ['#000000', '#0000aa', '#00aa00', '#00aaaa', '#aa0000', '#aa00aa', '#aa5500', '#aaaaaa',
@@ -810,6 +811,254 @@ function drawRidge(on: Surface, left: number) {
   box(on, log + 56, 129, 3, 4, BROWN);
 }
 
+// Floorboards, running away from us toward the middle of the back wall.
+function boards(on: Surface, left: number, top: number, width: number, one: number, two: number, much = 4) {
+  const middle = left + width / 2;
+  for (let y = top; y < on.height; y++) {
+    const spread = 1 + (y - top) / 90;
+    for (let x = left; x < left + width; x++) {
+      const across = (x - middle) / spread + 400;
+      dot(on, x, y, across % 16 < 1 / spread ? BLACK : mixed(x, y, one, two, much + Math.floor(across / 16) % 3 * 2));
+    }
+  }
+}
+
+// What's outside, through a doorway: the street, and the houses across it.
+function outdoors(on: Surface, left: number, top: number, width: number, foot: number) {
+  for (let y = top; y < foot; y++) {
+    const up = foot - y;
+    const [one, two, much] = up > 44 ? [SKY, PALE, 8] : up > 34 ? [GREEN, CYAN, 6] : up > 24 ? [GREEN, LEAF, 4] : up > 14 ? [GRAY, DARK, 1] : [GREEN, LEAF, 6];
+    mix(on, left, y, width, 1, one, two, much);
+  }
+}
+
+// A side wall, from the back corner out to the edge of the screen.
+function sideWall(on: Surface, corner: number, edge: number, floor: number, one: number, two: number, much: number) {
+  const out = Math.sign(edge - corner);
+  for (let x = corner; x !== edge; x += out) {
+    const foot = Math.min(on.height, floor + Math.round(Math.abs(x - corner) * 2.1));
+    mix(on, x, 0, 1, foot, one, two, much);
+    box(on, x, foot - 4, 1, 4, WHITE);
+    dot(on, x, foot, BLACK);
+  }
+  box(on, corner, 0, 1, floor, DARK);
+}
+
+// The entryway, looking out: the front door, with the hook to one side of it and
+// the shelf to the other. The stairs go up on the left, and the garage is
+// through the door on the right.
+function drawEntryway(on: Surface, left: number) {
+  const floor = 98;
+  mix(on, left, 0, 320, floor, YELLOW, WHITE, 11);
+  for (let x = left + 4; x < left + 320; x += 16) {
+    for (let y = 6; y < floor - 8; y += 14) {
+      box(on, x + (y % 28 < 14 ? 0 : 8), y, 2, 2, CYAN);
+    }
+  }
+  box(on, left, floor - 6, 320, 6, WHITE);
+  box(on, left, floor - 7, 320, 1, GRAY);
+  box(on, left, floor, 320, 1, BLACK);
+  boards(on, left, floor + 1, 320, BROWN, YELLOW);
+
+  // The stairs, and their rail.
+  for (let i = 0; i < 7; i++) {
+    const x = left + 58 - i * 10;
+    const top = floor + 14 - i * 15;
+    box(on, left, top, x - left, 15, WHITE);
+    mix(on, left, top, x - left, 4, RED, BROWN, 6);
+    box(on, left, top + 4, x - left, 1, BLACK);
+    box(on, x - 1, top, 1, 15, DARK);
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = left + 54 - i * 10;
+    box(on, x, floor - 20 - i * 15, 2, 34, BROWN);
+  }
+  line(on, left + 56, floor - 21, left, floor - 105, 0, BROWN);
+  line(on, left + 56, floor - 20, left, floor - 104, 0, BROWN);
+  line(on, left + 56, floor - 19, left, floor - 103, 0, BLACK);
+  box(on, left + 54, floor - 24, 5, 40, BROWN);
+  box(on, left + 58, floor - 24, 1, 40, BLACK);
+
+  // The hook, the shelf and the frame of the front door. The door itself moves.
+  box(on, left + 126, 57, 7, 9, BROWN);
+  box(on, left + 129, 60, 1, 5, YELLOW);
+  dot(on, left + 130, 65, YELLOW);
+  box(on, left + 142, 38, 36, floor - 38, WHITE);
+  box(on, left + 141, 38, 1, floor - 38, DARK);
+  box(on, left + 178, 38, 1, floor - 38, DARK);
+  box(on, left + 188, 68, 58, 3, BROWN);
+  box(on, left + 188, 71, 58, 1, BLACK);
+  for (const x of [193, 238]) {
+    box(on, left + x, 72, 2, 5, BROWN);
+  }
+  // The roll of poo bags never runs out.
+  box(on, left + 193, 58, 9, 10, GREEN);
+  box(on, left + 193, 58, 9, 1, LEAF);
+  box(on, left + 196, 61, 3, 4, BLACK);
+  box(on, left + 201, 65, 3, 7, GREEN);
+
+  // The door to the garage, in the side wall.
+  sideWall(on, left + 288, left + 320, floor, YELLOW, WHITE, 6);
+  for (let x = left + 294; x < left + 316; x++) {
+    const top = 36 - Math.round((x - left - 294) * 0.6);
+    const foot = floor + Math.round((x - left - 288) * 2.1);
+    box(on, x, top, 1, foot - top, x < left + 296 || x > left + 313 ? WHITE : DARK);
+    if (x >= left + 296 && x <= left + 313) {
+      mix(on, x, top + 3, 1, foot - top - 3, BLACK, DARK, 5);
+    }
+  }
+
+  // A rug.
+  for (let y = 134; y < 154; y++) {
+    const wide = 44 + Math.round((y - 134) * 0.6);
+    mix(on, left + 160 - wide, y, wide * 2, 1, BLUE, y % 6 < 2 ? RED : BLUE, 8);
+    box(on, left + 160 - wide, y, 3, 1, YELLOW);
+    box(on, left + 157 + wide, y, 3, 1, YELLOW);
+  }
+}
+
+// The garage, looking out through the open bay to the driveway. There's nothing
+// in it but the box, and the box moves with Dogen.
+function drawGarage(on: Surface, left: number) {
+  const floor = 100;
+  mix(on, left, 0, 320, floor, GRAY, WHITE, 5);
+  for (let y = 8; y < floor; y += 9) {
+    box(on, left, y, 320, 1, GRAY);
+    for (let x = left + (y % 2 ? 4 : 14); x < left + 320; x += 20) {
+      box(on, x, y, 1, 9, GRAY);
+    }
+  }
+  road(on, left, floor, 320, on.height - floor);
+  // The bay, with the door rolled up above it.
+  outdoors(on, left + 72, 26, 176, floor);
+  house(on, { left: left + 96, width: 50, foot: 72, high: 20, wall: [CYAN, GRAY, 8], roof: [BROWN, BLACK, 5], siding: true });
+  tree(on, left + 176, 74, 20, 11);
+  tree(on, left + 224, 75, 22, 12);
+  // The driveway, and the Camry in its half of it.
+  for (let y = 86; y < floor; y++) {
+    const wide = 60 + (y - 86) * 2;
+    mix(on, left + 160 - wide, y, wide * 2, 1, WHITE, GRAY, 6);
+  }
+  box(on, left + 80, 72, 46, 22, WHITE);
+  box(on, left + 85, 64, 36, 9, WHITE);
+  box(on, left + 88, 66, 30, 7, BLUE);
+  box(on, left + 80, 84, 46, 2, GRAY);
+  box(on, left + 82, 78, 8, 4, RED);
+  box(on, left + 116, 78, 8, 4, RED);
+  box(on, left + 97, 80, 12, 4, YELLOW);
+  box(on, left + 83, 92, 7, 5, BLACK);
+  box(on, left + 116, 92, 7, 5, BLACK);
+  for (let y = 14; y < 26; y += 4) {
+    box(on, left + 68, y, 184, 3, WHITE);
+    box(on, left + 68, y + 3, 184, 1, DARK);
+  }
+  box(on, left + 68, 26, 4, floor - 26, DARK);
+  box(on, left + 248, 26, 4, floor - 26, DARK);
+  // Light from outside, on the concrete.
+  for (let y = floor; y < floor + 34; y++) {
+    const wide = 88 + Math.round((y - floor) * 0.7);
+    for (let x = left + 160 - wide; x < left + 160 + wide; x++) {
+      if (mixed(x, y, 0, 1, Math.max(0, 9 - Math.floor((y - floor) / 4)))) {
+        dot(on, x, y, WHITE);
+      }
+    }
+  }
+  box(on, left, floor, 72, 1, BLACK);
+  box(on, left + 248, floor, 72, 1, BLACK);
+
+  // The crack, just wide enough for a salamander.
+  const crack = CRACK.x;
+  line(on, crack, floor - 1, crack - 3, floor - 9, 0, BLACK);
+  line(on, crack + 1, floor - 1, crack - 2, floor - 9, 0, BLACK);
+  line(on, crack - 3, floor - 9, crack + 2, floor - 17, 0, BLACK);
+  line(on, crack + 2, floor - 17, crack, floor - 24, 0, DARK);
+
+  // The door back into the house.
+  sideWall(on, left + 32, left - 1, floor, GRAY, WHITE, 2);
+  for (let x = left + 5; x < left + 27; x++) {
+    const top = 36 - Math.round((left + 26 - x) * 0.6);
+    const foot = floor + Math.round((left + 32 - x) * 2.1);
+    box(on, x, top, 1, foot - top, WHITE);
+    if (x >= left + 7 && x <= left + 24) {
+      mix(on, x, top + 3, 1, foot - top - 3, YELLOW, WHITE, 6);
+      mix(on, x, foot - 12, 1, 12, BROWN, YELLOW, 6);
+    }
+  }
+}
+
+// The front porch, looking out over the walkway to the street. The house is behind
+// us, so there's only the bottom of its wall, with the front door in it.
+function drawPorch(on: Surface, left: number) {
+  backdrop(on, left, 320, [[left + 60, 9, 18], [left + 210, 12, 15], [left + 226, 8, 20]]);
+  // Across the street, 008 and its wall, and the trees next to it.
+  house(on, { left: left + 118, width: 52, foot: 64, high: 22, wall: [WHITE, GRAY, 3], roof: [DARK, BLACK, 6], siding: false });
+  box(on, left + 139, 48, 9, 16, RED);
+  box(on, left + 124, 49, 9, 8, BLUE);
+  box(on, left + 155, 49, 9, 8, BLUE);
+  mix(on, left + 112, 66, 66, 6, GRAY, DARK, 4);
+  box(on, left + 112, 66, 66, 1, WHITE);
+  house(on, { left: left + 28, width: 48, foot: 65, high: 21, wall: [YELLOW, WHITE, 8], roof: [RED, BLACK, 5], siding: true });
+  box(on, left + 48, 49, 9, 16, GREEN);
+  box(on, left + 33, 50, 8, 8, BLUE);
+  box(on, left + 63, 50, 8, 8, BLUE);
+  tree(on, left + 206, 68, 22, 12);
+  tree(on, left + 238, 66, 20, 11);
+  tree(on, left + 296, 68, 24, 13);
+  road(on, left, 73, 320, 14);
+  box(on, left, 73, 320, 1, DARK);
+  for (let x = left + 4; x < left + 320; x += 16) {
+    box(on, x, 79, 9, 1, YELLOW);
+  }
+  box(on, left, 86, 320, 1, DARK);
+  lawn(on, left, 87, 320, 40, 6);
+  // The walkway, and the driveway past it with the Camry.
+  for (let y = 87; y < 116; y++) {
+    const wide = 9 + Math.round((y - 87) * 0.22);
+    mix(on, left + 160 - wide, y, wide * 2, 1, y % 8 ? WHITE : DARK, GRAY, y % 8 ? 4 : 0);
+    const out = Math.round((y - 87) * 0.6);
+    mix(on, left + 196, y, 84 + out, 1, WHITE, GRAY, 6);
+  }
+  stamp(on, things.camry.picture, left + 220, 118);
+  stamp(on, garbageCan, left + 288, 106);
+  bush(on, left + 24, 118, 13);
+  bush(on, left + 58, 117, 11);
+  bush(on, left + 96, 118, 12);
+  bush(on, left + 300, 119, 11);
+
+  // The rail, the steps down between its two halves, and the floor.
+  boards(on, left, 118, 320, GRAY, DARK, 0);
+  box(on, left, 118, 320, 1, BLACK);
+  for (const [from, to] of [[4, 138], [182, 316]]) {
+    for (let x = left + from + 4; x < left + to; x += 9) {
+      box(on, x, 99, 2, 20, WHITE);
+      box(on, x + 2, 99, 1, 20, GRAY);
+    }
+    box(on, left + from, 96, to - from, 4, WHITE);
+    box(on, left + from, 100, to - from, 1, DARK);
+    for (const x of [from, to - 5]) {
+      box(on, left + x, 92, 5, 29, WHITE);
+      box(on, left + x + 4, 92, 1, 29, GRAY);
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    const wide = 17 + i;
+    mix(on, left + 160 - wide, 107 + i * 4, wide * 2, 4, GRAY, WHITE, 8);
+    box(on, left + 160 - wide, 110 + i * 4, wide * 2, 1, DARK);
+  }
+
+  // The doormat, curled at one corner.
+  mix(on, left + 142, 148, 36, 9, BROWN, YELLOW, 5);
+  box(on, left + 142, 157, 36, 1, BLACK);
+  for (let x = 146; x < 166; x += 3) {
+    box(on, left + x, 151, 2, 3, BLACK);
+  }
+  box(on, left + 171, 148, 7, 4, YELLOW);
+  box(on, left + 170, 152, 8, 1, BLACK);
+  // The wall of the house.
+  mix(on, left, 163, 320, 5, WHITE, GRAY, 5);
+  box(on, left, 162, 320, 1, BLACK);
+}
+
 // Everything that stays put.
 export function drawStreet(on: Surface) {
   drawFigwood(on);
@@ -819,6 +1068,9 @@ export function drawStreet(on: Surface) {
   drawCoopYard(on, LOTUS.coop);
   drawTrailUp(on, TRAIL.hill);
   drawRidge(on, TRAIL.west);
+  drawEntryway(on, HOME.entryway);
+  drawPorch(on, HOME.porch);
+  drawGarage(on, HOME.garage);
 }
 
 const garbageCan = [
@@ -937,6 +1189,18 @@ export const loose: Record<string, Thing> = {
   'chicken feed': { x: LOTUS.top + 218, foot: 96, picture: [
     '..E....E..', '...EEEE...', '...6666...', '..EEEEEE..', '.EEEEEEEE.', '.EE4444EE.', '.EE4EE4EE.', '.EE4444EE.', '.EEEEEEEE.', '.6EEEEEE6.', '..666666..',
   ] },
+  'hand sanitizer': { x: HOME.entryway + 212, foot: 68, picture: ['..0..', '.000.', '..B..', '.BBB.', 'BFFFB', 'BFFFB', 'BBBBB', 'BBBBB'] },
+  'box of dog treats': { x: HOME.entryway + 230, foot: 68, picture: [
+    '444444444444', '4EEEEEEEEEE4', '4EFFEEEEFFE4', '4EFFFFFFFFE4', '4EFFEEEEFFE4', '4EEEEEEEEEE4', '444444444444', '444444444444', '444444444444',
+  ] },
+  // What the neighbors leave on the porch.
+  'thank-you note': { x: HOME.porch + 146, foot: 151, picture: ['FFFFFFFF.', 'F9F99F9FF', 'FFFFFFFFF', 'F99F9FFFF'] },
+  'bag of dog treats': { x: HOME.porch + 166, foot: 153, picture: ['..6666..', '...44...', '.CC44CC.', '..6666..', '.666666.', '66FFFF66', '66FFFF66', '.666666.'] },
+  'plate of cookies': { x: HOME.porch + 202, foot: 156, picture: ['....FFFF....', '..FFFFFFFF..', '.F66FFFF66F.', '666666666666', 'BFFFFFFFFFFB', '.BBBBBBBBBB.'] },
+  'slice of cake': { x: HOME.porch + 118, foot: 156, picture: ['...FBBF...', '.FB....BF.', 'F..EEEF..F', 'B..EEEE..B', 'B..FFFF..B', 'B..EEEE..B', 'FFFFFFFFFF'] },
+  'bowl of water': { x: HOME.porch + 226, foot: 158, picture: ['.1BBBBBB1.', '9111111119', '9FFFFFFFF9', '.99999999.'] },
+  mug: { x: HOME.porch + 184, foot: 160, picture: ['FFFFFF..', 'F8FFFFFF', 'FFF8FF.F', 'F8FFFFFF', 'FFFFFF..'] },
+  earplugs: { x: HOME.porch + 90, foot: 96, picture: ['................AAA...AAA', '................AAA...AAA', '.C..C...........AAA...AAA', '.C..C...........AAA...AAA'] },
   egg: { x: LOTUS.coop + 216, foot: 112, picture: ['.FF.', 'FFFF', 'FFF7', '.77.'] },
 };
 
@@ -1156,10 +1420,12 @@ function drawCoop(on: Surface, x: number, foot: number, { open, chickensIn }: Ca
 type Standing = { x: number; y: number; facing: Direction; walking: boolean };
 export type Cast = {
   player: Standing;
-  dogen: Standing & { upset: boolean; sitting: boolean };
+  dogen: Standing & { upset: boolean; sitting: boolean; leash: boolean; inBox?: boolean };
   others: Standing[];
   // What's lying around, and how it is with the chickens and Bill.
-  things: { loose: { item: string; name: string; room: string }[]; coop: { open: boolean; chickensIn: boolean }; keyGiven: boolean };
+  things: { loose: { item: string; name: string; room: string }[]; coop: { open: boolean; chickensIn: boolean }; keyGiven: boolean;
+    // At home. `pounce` counts down from 1 as the salamander gets away.
+    leashOnHook?: boolean; frontDoorOpen?: boolean; pounce?: number };
 };
 
 // The fog, over one screen of the drawing. `thick` is out of 16, and it goes by the
@@ -1191,36 +1457,109 @@ type Layer = { foot: number; draw: (on: Surface) => void };
 const drawLayers = (on: Surface, layers: Layer[]) => layers.sort((a, b) => a.foot - b.foot).forEach(({ draw }) => draw(on));
 
 function theTwoOfThem(player: Cast['player'], dogen: Cast['dogen'], beat: number): Layer[] {
-  const layers: Layer[] = [];
-  // Dogen, and the leash back from his collar to the player's hand.
   const west = dogen.facing === 'west';
   const sideways = dogen.facing === 'east' || west;
   const hop = dogen.upset && beat % 2 ? 2 : 0;
-  layers.push({ foot: dogen.y, draw: on => {
-    shadow(on, dogen.x, dogen.y, sideways ? 7 : 4);
-    stamp(on, dogenPicture(dogen, beat), dogen.x, dogen.y - hop, west);
-  } });
-  const handSide = player.facing === 'west' ? -4 : player.facing === 'east' ? 4 : dogen.x < player.x ? -5 : 5;
-  layers.push({ foot: dogen.y - 0.5, draw: on =>
-    line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -2 : 2) : 0), dogen.y - 9 - hop, dogen.upset ? 0 : 3, PINK) });
+  const layers: Layer[] = [
+    { foot: dogen.y, draw: on => {
+      if (!dogen.inBox) {
+        shadow(on, dogen.x, dogen.y, sideways ? 7 : 4);
+      }
+      stamp(on, dogenPicture(dogen, beat), dogen.x, dogen.y - hop, west);
+    } },
+    { foot: player.y, draw: on => {
+      const figure = player.facing === 'north' ? playerBack : player.facing === 'south' ? playerFront : playerSide;
+      shadow(on, player.x, player.y, 7);
+      stamp(on, pose(figure, player.walking, beat), player.x, player.y, player.facing === 'west');
+    } },
+  ];
+  // The leash, from his collar back to the player's hand.
+  if (dogen.leash) {
+    const handSide = player.facing === 'west' ? -4 : player.facing === 'east' ? 4 : dogen.x < player.x ? -5 : 5;
+    layers.push({ foot: dogen.y - 0.5, draw: on =>
+      line(on, player.x + handSide, player.y - 17, dogen.x + (sideways ? (west ? -2 : 2) : 0), dogen.y - 9 - hop, dogen.upset ? 0 : 3, PINK) });
+  }
+  return layers;
+}
 
-  layers.push({ foot: player.y, draw: on => {
-    const figure = player.facing === 'north' ? playerBack : player.facing === 'south' ? playerFront : playerSide;
-    shadow(on, player.x, player.y, 7);
-    stamp(on, pose(figure, player.walking, beat), player.x, player.y, player.facing === 'west');
+const salamander = ['.4..4.......', '4E444.......', '444444444...', '.4..4...444.', '..........44'];
+
+// What moves at home: the leash on its hook, the front door from both sides, the
+// two halves of Dogen's box, and the salamander.
+function atHome({ leashOnHook, frontDoorOpen, pounce }: Omit<Cast['things'], 'loose' | 'coop' | 'keyGiven'>, inBox: boolean): Layer[] {
+  const layers: Layer[] = [];
+  const inside = HOME.entryway + 146;
+  layers.push({ foot: 1, draw: on => {
+    if (frontDoorOpen) {
+      // The porch, and the street past its steps. The door stands open against the wall.
+      outdoors(on, inside, 42, 28, 98);
+      mix(on, inside, 88, 28, 10, GRAY, WHITE, 8);
+      box(on, inside + 8, 74, 12, 14, WHITE);
+      for (const x of [0, 21]) {
+        box(on, inside + x, 78, 7, 2, WHITE);
+        box(on, inside + x + 2, 80, 2, 8, WHITE);
+      }
+      box(on, inside - 9, 40, 8, 60, RED);
+      box(on, inside - 10, 40, 1, 60, BLACK);
+      box(on, inside - 7, 46, 4, 16, BROWN);
+      box(on, inside - 7, 68, 4, 22, BROWN);
+    } else {
+      box(on, inside, 42, 28, 56, RED);
+      box(on, inside, 42, 28, 1, BLACK);
+      windowAt(on, inside + 6, 47, 16, 11);
+      for (const x of [4, 16]) {
+        box(on, inside + x, 66, 8, 26, BROWN);
+        box(on, inside + x, 66, 8, 1, BLACK);
+      }
+      box(on, inside + 24, 70, 2, 3, YELLOW);
+    }
+    if (leashOnHook) {
+      for (const [x, y, high] of [[127, 65, 28], [132, 65, 28], [128, 93, 1], [129, 94, 2], [131, 93, 1]]) {
+        box(on, HOME.entryway + x, y, 1, high, PINK);
+      }
+      box(on, HOME.entryway + 129, 95, 2, 3, YELLOW);
+    }
   } });
+  const outside = HOME.porch + 146;
+  layers.push({ foot: 1, draw: on => {
+    box(on, outside - 2, 162, 32, 6, WHITE);
+    box(on, outside, 162, 28, 6, frontDoorOpen ? BLACK : RED);
+    if (frontDoorOpen) {
+      mix(on, outside, 164, 28, 4, BROWN, YELLOW, 5);
+    } else {
+      box(on, outside, 164, 28, 1, BROWN);
+    }
+  } });
+  const { x, y, half } = BOX;
+  layers.push({ foot: y - 11, draw: on => {
+    box(on, x - half, y - 18, half * 2, 14, BLACK);
+    box(on, x - half, y - 19, half * 2, 1, BROWN);
+    box(on, x - half - 5, y - 17, 5, 2, BROWN);
+    box(on, x + half, y - 17, 5, 2, BROWN);
+  } }, { foot: inBox ? y : y - 7, draw: on => {
+    mix(on, x - half, y - 13, half * 2, 13, BROWN, YELLOW, 7);
+    box(on, x - half, y - 13, half * 2, 1, YELLOW);
+    box(on, x - half, y, half * 2, 1, BLACK);
+    drawText('DOGEN', x - 14, y - 10, (dx, dy) => dot(on, dx, dy, BLACK));
+  } });
+  if (pounce) {
+    // It sits there for a moment, and then it's off.
+    const left = Math.min(1, pounce * 1.5);
+    layers.push({ foot: CRACK.y - 8 + 14 * left, draw: on => stamp(on, salamander, Math.round(CRACK.x + 34 * left), Math.round(CRACK.y - 6 + 14 * left)) });
+  }
   return layers;
 }
 
 // Draws everyone, and the things they can walk behind, from the far side of the
 // street to the near one. `beat` counts up as time goes by.
-export function drawCast(on: Surface, { player, dogen, others, things: { loose: lying, coop, keyGiven } }: Cast, beat: number) {
+export function drawCast(on: Surface, { player, dogen, others, things: { loose: lying, coop, keyGiven, ...home } }: Cast, beat: number) {
   const layers: Layer[] = [
     ...Object.values(things),
     ...lying.flatMap(({ item, name, room }) => item === 'dog toy'
       ? { ...toySpots[room], picture: toys[name.split(' ').at(-1)!] } : loose[item] ?? []),
   ].map(({ x, foot, picture }) => ({ foot, draw: () => stamp(on, picture, x, foot) }));
 
+  layers.push(...atHome(home, Boolean(dogen.inBox)));
   layers.push({ foot: 105, draw: () => drawCoop(on, LOTUS.coop + 252, 105, coop) });
   if (!coop.chickensIn) {
     chickens.forEach(({ x, y, color }, i) => {

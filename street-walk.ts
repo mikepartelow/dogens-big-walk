@@ -3,9 +3,9 @@
 // the tests can walk around in it too. web/street-page.ts draws it.
 //
 // The engine still makes every rule. The picture is divided into zones, one for
-// each side of each stretch of the street, and one each for the walkway, the
-// parking space and the plank. Walking around inside a zone is only for show. Stepping over
-// into the next one is a move, so that's when the world gets its turn, and the
+// each side of each stretch of road, and one each for the places without sides,
+// like the plank and the porch. Walking around inside a zone is only for show.
+// Stepping over into the next one is a move, so that's when the world gets its turn, and the
 // game waits for the player here as it does in the text version.
 import { createGame, type Action, type Direction, type NpcKind } from './game.ts';
 import { runCommand } from './commands.ts';
@@ -23,12 +23,17 @@ import streetContent from './content/generated/street.json' with { type: 'json' 
 // is where feet touch the ground. The first three screens are Figwood Drive, end
 // to end. After a blank one, where people leaving the street can walk out of
 // sight, come the screens for Lotus Lane, and then the trail: up the hill, and
-// two more along the ridge. Doors lead from one of those to another.
+// two more along the ridge. Home is last: the entryway, the garage and the front
+// porch. Doors lead from one of those to another.
 export const PICTURE = { width: 320, height: 168 };
-export const DRAWING = { width: 3520, height: PICTURE.height };
+export const DRAWING = { width: 4480, height: PICTURE.height };
 const STREET_END = 960;
 export const LOTUS = { hill: 1280, top: 1600, yard: 1920, coop: 2240 };
 export const TRAIL = { hill: 2560, west: 2880, east: 3200 };
+export const HOME = { entryway: 3520, garage: 3840, porch: 4160 };
+// The box with Dogen's name on it, and the crack in the wall of the garage.
+export const BOX = { x: HOME.garage + 232, y: 142, half: 22, deep: 12 };
+export const CRACK = { x: HOME.garage + 48, y: 108 };
 export const screenAt = (x: number) => Math.floor(x / PICTURE.width);
 const STRETCH = 80; // how wide each stretch of the street is
 const ROAD = { top: 91, middle: 113, bottom: 136, left: 20, right: 954 };
@@ -107,6 +112,10 @@ const PIECES: Piece[] = [
   level('ridge', TRAIL.east + 110, TRAIL.east + 240, RIDGE, NARROW),
   level('ridgeSteps', LOTUS.top + 1, LOTUS.top + 84, STEPS, 13),
   level('ridgeSteps', TRAIL.east + 240, TRAIL.east + 319, RIDGE, WIDE),
+  open('entryway', HOME.entryway + 62, HOME.entryway + 290, 102, FOOT + 1, { x: HOME.entryway + 160, y: 124 }),
+  open('garage', HOME.garage + 30, HOME.garage + 290, 104, FOOT + 1, { x: HOME.garage + 160, y: 130 }),
+  open('porch', HOME.porch + 40, HOME.porch + 280, 124, FOOT + 1, { x: HOME.porch + 160, y: 140 }),
+  open('porch', HOME.porch + 144, HOME.porch + 176, 106, 124, { x: HOME.porch + 160, y: 140 }),
 ];
 const pieceAt = ({ x, y }: Spot) => PIECES.find(({ left, right, top, bottom }) => x >= left && x <= right && y >= top && y < bottom);
 
@@ -130,6 +139,14 @@ const DOORS: Door[] = [
   door('south', BEND.x, FOOT, BEND.half, TRAIL.hill + 160, HILLTOP + 2),
   door('east', TRAIL.east + 317, RIDGE, WIDE, LOTUS.top + 4, STEPS, 12),
   door('west', LOTUS.top + 3, STEPS, 13, TRAIL.east + 316, RIDGE),
+  door('south', 360, FOOT, 8, HOME.porch + 160, 108, 14),
+  door('north', HOME.porch + 160, 106, 17, 360, FOOT - 2, 6),
+  door('south', HOME.porch + 160, FOOT, 13, HOME.entryway + 160, 104, 12),
+  door('north', HOME.entryway + 160, 102, 13, HOME.porch + 160, FOOT - 2, 12),
+  door('east', HOME.entryway + 290, 132, 16, HOME.garage + 33, 132, 16),
+  door('west', HOME.garage + 30, 132, 18, HOME.entryway + 287, 132, 16),
+  door('north', HOME.garage + 160, 104, 88, 454, FOOT - 2, 9),
+  door('south', 454, FOOT, 12, HOME.garage + 160, 106),
 ];
 
 const steps: Record<Direction, Spot> = {
@@ -183,6 +200,9 @@ export function zoneAt({ x, y }: Spot): Zone | undefined {
   if (path) {
     return { room: path };
   }
+  if (Math.abs(x - BOX.x) <= BOX.half && y <= BOX.y && y > BOX.y - BOX.deep) {
+    return undefined; // Dogen's box
+  }
   const piece = pieceAt({ x, y });
   return piece && (piece.sideOf ? { room: piece.room, side: piece.sideOf({ x, y }) } : { room: piece.room });
 }
@@ -214,6 +234,7 @@ const yellers = [
 // The fog. The player stands in the middle of it, and Dogen is out ahead, the way
 // the next place really is.
 const IN_FOG = { x: 480, y: 118 };
+const POUNCE = 24; // how long the salamander takes to get to the crack
 const STROLL = 30; // how long it takes to follow him to the next place
 const { loop } = fogContent;
 const exitsOf = (room: string) => Object.entries((roomContent.rooms as Record<string, { exits: Record<string, string> }>)[room].exits);
@@ -226,25 +247,14 @@ const isPull = (text: string) => dogenContent.homeward.pulls.some(line => line.s
 const toward = (from: number, to: number, most: number) => from + Math.max(-most, Math.min(most, to - from));
 
 export function createStreetWalk(seed: number, version?: () => string) {
-  // What the player has done, so a walk out of the picture can be taken back by
-  // playing it again without the last step.
-  type Deed = string | Action;
-  const deeds: Deed[] = [...streetContent.opening];
-  function newGame() {
-    const game = createGame(seededRandom(seed), streetContent.start as Parameters<typeof createGame>[1], { poops: [], cars: false });
-    deeds.forEach(deed => typeof deed === 'string' ? runCommand(game, deed, version) : game.act(deed));
-    return game;
-  }
-  let game = newGame();
-  let edges = 0;
-  const edge = () => streetContent.edge[edges++ % streetContent.edge.length];
+  const game = createGame(seededRandom(seed), streetContent.start as Parameters<typeof createGame>[1], { poops: [], cars: false, salamander: true });
 
   const zone = (): Zone => {
     const { id, side } = game.getScene();
     return { room: id, side };
   };
-  const player: Walker = { x: PATHS.walkway.left + 7, y: laneOf('south'), facing: 'north', walking: false };
-  const dogen: Walker = { x: player.x - AHEAD.beside, y: player.y - AHEAD.y, facing: 'west', walking: false };
+  const player: Walker = { x: HOME.entryway + 190, y: 132, facing: 'west', walking: false };
+  const dogen: Walker = { x: HOME.entryway + 152, y: 130, facing: 'east', walking: false };
   let still = 0; // for how many ticks Dogen hasn't moved
   let others: Other[] = [];
   let route: (Spot & { jump?: boolean })[] = []; // where the player is walking to by themselves, after typing it
@@ -256,18 +266,24 @@ export function createStreetWalk(seed: number, version?: () => string) {
   // they've come through it.
   const fog = { level: 0, cover: 0, drift: { x: 0, y: 0 } };
   let changing: 'comes' | 'lifts' | undefined;
+  let pounce = 0; // the same, while Dogen goes for the salamander
   let stroll = 0; // for how many more ticks they're walking through it
   let ahead: Direction = 'east'; // which way Dogen is in it
   const inFog = () => Boolean(game.getScene().fog);
 
   const calming = () => game.getScene().dogen.calming > 0;
   const arrived = ({ x, y, to }: Other) => x === to.x && y === to.y;
-  const busy = () => route.length > 0 || stroll > 0 || Boolean(changing) || !others.every(other => other.going || arrived(other));
+  // Dogen has gone off into the house, which is how a walk ends or never begins.
+  const indoors = () => ['home', 'refused'].includes(game.getScene().ended ?? '');
+  const UPSTAIRS = { x: HOME.entryway - 14, y: 126 };
+  const gettingIn = () => game.getScene().dogen.inBox && dogen.x !== BOX.x;
+  const busy = () => route.length > 0 || stroll > 0 || pounce > 0 || gettingIn() || (indoors() && dogen.x > UPSTAIRS.x) || Boolean(changing) || !others.every(other => other.going || arrived(other));
 
   // Out of the drawing by the nearer end: down the trail, or on along the street.
   const outside = ({ x }: Spot): Spot => x < STREET_END / 2
     ? { x: centerOf(PRESERVE), y: PICTURE.height + 40 } : { x: STREET_END + STRETCH, y: laneOf('south') };
 
+  let begun = false;
   // Sends everyone else to where the engine says they are now.
   function placeOthers() {
     const here = game.getOthers();
@@ -292,10 +308,11 @@ export function createStreetWalk(seed: number, version?: () => string) {
     for (const { kind, room, side, heading } of here) {
       if (!others.some(other => other.kind === kind) && streetRooms.includes(room)) {
         const to = { x: centerOf(room), y: lane(side) };
-        const atTheEnd = deeds.length > streetContent.opening.length && [PRESERVE, streetRooms.at(-1)].includes(room);
+        const atTheEnd = begun && [PRESERVE, streetRooms.at(-1)].includes(room);
         others.push({ kind, ...(atTheEnd ? outside(to) : to), to, facing: heading, walking: false, going: false });
       }
     }
+    begun = true;
   }
   placeOthers();
 
@@ -368,7 +385,10 @@ export function createStreetWalk(seed: number, version?: () => string) {
   // Turns to another screen, with Dogen still out in front.
   function turnTo(spot: Spot) {
     Object.assign(player, { x: spot.x, y: spot.y });
-    Object.assign(dogen, inFront());
+    if (onLeash()) {
+      Object.assign(dogen, inFront());
+      spotFrom(dogen);
+    }
   }
 
   // Sets off whatever the fog did in the last turn: coming in, lifting, or
@@ -446,17 +466,6 @@ export function createStreetWalk(seed: number, version?: () => string) {
     }
   }
 
-  // Takes back a walk to somewhere that isn't drawn.
-  function undrawn(): boolean {
-    const { id, ended } = game.getScene();
-    if (ended || streetContent.rooms.includes(id)) {
-      return false;
-    }
-    game = newGame();
-    messages.push(edge());
-    return true;
-  }
-
   // Does something in the game, and shows what came of it. The picture already
   // shows moving, so the player reads only what else happened.
   function act(action: Action) {
@@ -464,11 +473,8 @@ export function createStreetWalk(seed: number, version?: () => string) {
     const before = zone();
     const wasCalming = calming();
     const wasInFog = inFog();
+    const { stop } = game.getScene().dogen;
     const result = game.act(action);
-    if (undrawn()) {
-      return;
-    }
-    deeds.push(action);
     over = Boolean(game.getScene().ended);
     if (result.kind === 'message') {
       tell([result.text]);
@@ -477,6 +483,9 @@ export function createStreetWalk(seed: number, version?: () => string) {
       tell((result.notes ?? []).slice(crossed ? 1 : 0).filter(worthReading));
     }
     throughFog(before, wasInFog);
+    if (!stop && game.getScene().dogen.stop) {
+      pounce = POUNCE;
+    }
     placeOthers();
   }
 
@@ -484,13 +493,10 @@ export function createStreetWalk(seed: number, version?: () => string) {
     murmur = '';
     const before = zone();
     const wasInFog = inFog();
+    const { stop } = game.getScene().dogen;
     const comings = game.getScene().npcs.map(npc => npc.goneLine);
     const turn = runCommand(game, line, version);
     const now = zone();
-    if (!turn.over && undrawn()) {
-      return;
-    }
-    deeds.push(line);
     // Everyone in the picture can be seen coming and going.
     const inSight = [...game.getScene().npcs.map(npc => npc.line), ...comings];
     const moved = !sameZone(before, now);
@@ -505,6 +511,9 @@ export function createStreetWalk(seed: number, version?: () => string) {
     }
     over = turn.over || turn.quit;
     throughFog(before, wasInFog);
+    if (!stop && game.getScene().dogen.stop) {
+      pounce = POUNCE;
+    }
     placeOthers();
     catchUp();
   }
@@ -521,9 +530,8 @@ export function createStreetWalk(seed: number, version?: () => string) {
     player.facing = way;
     if (!to) {
       // Where it looks as if there's a way on, the game says why there isn't.
-      const here = zone();
-      const onward = isPath(here.room) ? next.y > FOOT
-        : (next.x > ROAD.right && next.x < STREET_END) || (way === 'south' && next.x >= ONWARD.left && next.x <= ONWARD.right);
+      const onward = (next.x > ROAD.right && next.x < STREET_END)
+        || (way === 'south' && next.x >= ONWARD.left && next.x <= ONWARD.right);
       if (onward) {
         act({ type: 'move', exit: way });
         catchUp();
@@ -532,7 +540,9 @@ export function createStreetWalk(seed: number, version?: () => string) {
     }
     const from = zone();
     if (!sameZone(from, to)) {
-      act(from.room === to.room ? { type: 'cross' } : { type: 'move', exit: way });
+      // The door between the entryway and the garage goes by name.
+      const named = exitsOf(from.room).find(([exit, room]) => room === to.room && !(exit in steps))?.[0] as 'garage' | undefined;
+      act(from.room === to.room ? { type: 'cross' } : { type: 'move', exit: named ?? way });
       // Coming off the trail onto the far side of the street.
       if (zone().room === to.room && zone().side !== to.side && !calming()) {
         act({ type: 'cross' });
@@ -563,18 +573,36 @@ export function createStreetWalk(seed: number, version?: () => string) {
   }
 
   let spot: Spot = { x: dogen.x - player.x, y: dogen.y - player.y }; // where that is from the player
+  const spotFrom = ({ x, y }: Spot) => { spot = { x: x - player.x, y: y - player.y }; };
+  const onLeash = () => game.getScene().dogen.leashed && game.getScene().carrying.includes('leash');
+
+  // Where Dogen is when he isn't out in front of the player: gone off into the
+  // house, in his box, at the crack in the garage wall, or wherever he was when
+  // the leash came off.
+  function elsewhere(): Spot | undefined {
+    const { stop, inBox, calming: upset } = game.getScene().dogen;
+    if (indoors()) {
+      return UPSTAIRS;
+    }
+    return stop ? CRACK : inBox ? { x: BOX.x, y: BOX.y - 9 } : onLeash() ? undefined
+      : upset && zone().room === 'entryway' ? { x: HOME.entryway + 146, y: 108 } : dogen;
+  }
+
   function leadPlayer() {
     const upset = calming();
-    const threat = others.reduce<Other | undefined>((near, other) =>
+    const threat = others.filter(({ x }) => screenAt(x) === screenAt(player.x)).reduce<Other | undefined>((near, other) =>
       !near || Math.abs(other.x - player.x) < Math.abs(near.x - player.x) ? other : near, undefined);
     let to: Spot;
-    if (upset && threat) {
+    const place = elsewhere();
+    if (place) {
+      to = { x: place.x, y: place.y };
+      spotFrom(place);
+    } else if (upset && threat) {
       to = { x: player.x + (threat.x > player.x ? AHEAD.x : -AHEAD.x), y: player.y + 2 };
     } else {
       // He stays put while the player does.
       if (player.walking) {
-        const { x, y } = inFront();
-        spot = { x: x - player.x, y: y - player.y };
+        spotFrom(inFront());
       }
       to = { x: player.x + spot.x, y: player.y + spot.y };
     }
@@ -584,11 +612,11 @@ export function createStreetWalk(seed: number, version?: () => string) {
       dogen.facing = threat.x > player.x ? 'east' : 'west';
     } else if (Math.abs(to.x - dogen.x) > HURRY.x) {
       dogen.facing = to.x > dogen.x ? 'east' : 'west';
-    } else if (player.walking) {
+    } else if (player.walking && !place) {
       dogen.facing = player.facing;
     }
     dogen.walking = x !== dogen.x || y !== dogen.y;
-    still = dogen.walking || upset || player.walking ? 0 : still + 1;
+    still = dogen.walking || upset || (player.walking && !place) ? 0 : still + 1;
     Object.assign(dogen, { x, y });
   }
 
@@ -599,6 +627,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
   function tick(way?: Direction): boolean {
     let going = true;
     player.walking = false;
+    pounce = Math.max(0, pounce - 1);
     if (changing) {
       rollFog();
       return true;
@@ -665,8 +694,8 @@ export function createStreetWalk(seed: number, version?: () => string) {
     message: () => busy() ? undefined : messages[0],
     dismiss: () => { messages.shift(); },
     get: () => {
-      const { name, dogen: { mood }, carrying } = game.getScene();
-      return { player, dogen: { ...dogen, upset: calming(), sitting: still > SITS_AFTER }, others, place: name, mood, busy: busy(), murmur, over, zone: zone(), carrying, things: game.getThings(),
+      const { name, dogen: { mood, stop, inBox }, carrying, leashLocation, frontDoorOpen } = game.getScene();
+      return { player, dogen: { ...dogen, upset: calming(), sitting: inBox || still > SITS_AFTER, leash: onLeash(), inBox }, others, place: name, mood, busy: busy(), murmur, over, zone: zone(), carrying, things: { ...game.getThings(), leashOnHook: leashLocation === 'hook', frontDoorOpen, pounce: stop ? pounce / POUNCE : undefined },
         fog: { ...fog, byTheCan: inFog() && !stroll && zone().room === 'plank' } };
     },
   };

@@ -1,42 +1,4 @@
 {
-  "rooms": [
-    "preserveEntrance",
-    "plank",
-    "uphillTrail",
-    "trailBend",
-    "ridgeLog",
-    "ridgeClearing",
-    "ridge",
-    "ridgeSteps",
-    "figwoodWest3",
-    "figwoodWest2",
-    "figwoodWest1",
-    "street",
-    "walkway",
-    "drivewayMouth",
-    "parkingSpace",
-    "figwood003",
-    "figwood005",
-    "figwood007",
-    "figwood009",
-    "stop",
-    "stopEast",
-    "bridge",
-    "lotusHill1",
-    "lotusHill2",
-    "lotusHill3",
-    "culDeSac",
-    "cornerYard",
-    "cornerYardEnd",
-    "coop"
-  ],
-  "opening": [
-    "leash dogen",
-    "open door",
-    "north",
-    "north",
-    "north"
-  ],
   "start": [
     {
       "kind": "husky",
@@ -45,9 +7,5 @@
       "step": -1,
       "side": "south"
     }
-  ],
-  "edge": [
-    "Nobody has drawn that part of the neighborhood yet.",
-    "It’s all still blank paper over there."
   ]
 }

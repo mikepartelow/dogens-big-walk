@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { createStreetWalk, DRAWING, screenAt, zoneAt } from '../street-walk.ts';
+import { createStreetWalk, BOX, CRACK, DRAWING, screenAt, zoneAt } from '../street-walk.ts';
 import { canDraw, wrapText } from '../web/pixel-font.ts';
 import { dogenPicture } from '../web/dogen-art.ts';
 import { PALETTE, surface, drawCast, drawStreet, loose, things, toys, toySpots } from '../web/street-art.ts';
@@ -12,9 +12,19 @@ import type { Direction } from '../game.ts';
 import { seededRandom, seeds } from './helpers.ts';
 import cornerContent from '../content/generated/corner.json' with { type: 'json' };
 import fogContent from '../content/generated/fog.json' with { type: 'json' };
-import streetContent from '../content/generated/street.json' with { type: 'json' };
+import roomContent from '../content/generated/rooms.json' with { type: 'json' };
 
 type Walk = ReturnType<typeof createStreetWalk>;
+
+// A walk that has got as far as the foot of the walkway.
+function outside(seed: number): Walk {
+  const walk = createStreetWalk(seed);
+  for (const line of ['leash dogen', 'open door', 'north', 'north', 'north']) {
+    walk.type(line);
+    settle(walk);
+  }
+  return walk;
+}
 
 // Lets everyone finish walking, and reads whatever comes up.
 function settle(walk: Walk): string[] {
@@ -38,9 +48,9 @@ function hold(walk: Walk, way: Direction, done: () => boolean = () => false): st
 const at = (walk: Walk) => ({ ...walk.get().zone });
 const husky = (walk: Walk) => walk.get().others.find(({ kind }) => kind === 'husky')?.x;
 
-test('it opens at the foot of the walkway, with Dogen on his leash and the husky on the way', () => {
+test('at the foot of the walkway, the husky is on the way', () => {
   for (const seed of seeds) {
-    const walk = createStreetWalk(seed);
+    const walk = outside(seed);
     assert.deepEqual(settle(walk), []);
     assert.deepEqual(at(walk), { room: 'street', side: 'south' });
     assert.deepEqual(zoneAt(walk.get().player), at(walk));
@@ -49,7 +59,7 @@ test('it opens at the foot of the walkway, with Dogen on his leash and the husky
 });
 
 test('walking around on the spot and crossing are free, and walking on is a turn', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   const start = husky(walk);
   hold(walk, 'north');
   assert.deepEqual(at(walk), { room: 'street', side: 'north' });
@@ -60,7 +70,7 @@ test('walking around on the spot and crossing are free, and walking on is a turn
 });
 
 test('the world waits while the player does nothing', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   const start = husky(walk);
   settle(walk);
   assert.equal(husky(walk), start);
@@ -71,7 +81,7 @@ test('the world waits while the player does nothing', () => {
 });
 
 test('Dogen freaks out when the husky comes too close, and the next two tries calm him', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   walk.wait();
   settle(walk);
   walk.wait();
@@ -86,7 +96,7 @@ test('Dogen freaks out when the husky comes too close, and the next two tries ca
 });
 
 test('from across the street the husky goes by', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   hold(walk, 'north');
   for (let i = 0; i < 4; i++) {
     walk.wait();
@@ -97,7 +107,7 @@ test('from across the street the husky goes by', () => {
 });
 
 test('typing a move walks the player there', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   for (const [line, zone] of [
     ['cross the street', { room: 'street', side: 'north' }],
     // The husky has to go by first.
@@ -118,7 +128,7 @@ test('typing a move walks the player there', () => {
 });
 
 test('things can be taken, and looking shows the room', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   hold(walk, 'north');
   walk.type('look');
   assert.match(settle(walk).join('\n'), /low stone wall/);
@@ -135,28 +145,122 @@ test('things can be taken, and looking shows the room', () => {
   assert.ok(walk.get().carrying.includes('rubber squeaky ball'));
 });
 
-test('the way out of the picture is refused, and nothing is lost by trying', () => {
-  const walk = createStreetWalk(3);
-  hold(walk, 'south');
-  assert.deepEqual(at(walk), { room: 'walkway', side: undefined });
-  assert.ok(streetContent.edge.includes(hold(walk, 'south')[0]));
-  walk.type('look');
-  const looked = settle(walk);
-  const where = walk.get().others.map(({ x }) => x);
-  walk.type('go home');
-  assert.ok(streetContent.edge.includes(settle(walk)[0]));
-  assert.deepEqual(at(walk), { room: 'walkway', side: undefined });
-  assert.deepEqual(walk.get().others.map(({ x }) => x), where);
-  walk.type('look');
-  assert.deepEqual(settle(walk), looked);
+const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' } as const;
+// The player is drawn where the game has them.
+function inPlace(walk: Walk, note?: string) {
+  const { room, side } = zoneAt(walk.get().player)!;
+  assert.deepEqual({ room, side }, at(walk), note);
+}
+
+test('a walk starts indoors, and Dogen has to be leashed to come along', () => {
+  const walk = createStreetWalk(5);
+  assert.deepEqual(settle(walk), []);
+  assert.equal(at(walk).room, 'entryway');
+  assert.ok(walk.get().things.leashOnHook && !walk.get().things.frontDoorOpen);
+  // He stays where he is, whatever the player does.
+  const { x, y } = walk.get().dogen;
+  assert.match(hold(walk, 'east', () => walk.get().player.x > 3800).join(' '), /^$/);
+  hold(walk, 'south', () => walk.get().player.y >= 132);
+  assert.match(hold(walk, 'east').join(' '), /Don’t leave him/);
+  assert.equal(at(walk).room, 'entryway');
+  assert.deepEqual([walk.get().dogen.x, walk.get().dogen.y, walk.get().dogen.leash], [x, y, false]);
+  walk.type('leash dogen');
+  settle(walk);
+  assert.ok(walk.get().dogen.leash && !walk.get().things.leashOnHook);
+  // The front door is shut until it's opened.
+  hold(walk, 'west', () => walk.get().player.x <= 3681);
+  assert.deepEqual(hold(walk, 'north'), ['The front door is closed.']);
+  walk.type('open the door');
+  settle(walk);
+  assert.ok(walk.get().things.frontDoorOpen);
+  walkTo(walk, 'north', 'porch');
+  inPlace(walk);
+  hold(walk, 'west', () => walk.get().player.x <= 4320);
+  walkTo(walk, 'north', 'walkway');
+  walkTo(walk, 'north', 'street');
+  inPlace(walk);
+  // And back in.
+  hold(walk, 'west', () => walk.get().player.x <= 361);
+  walkTo(walk, 'south', 'walkway');
+  walkTo(walk, 'south', 'porch');
+  walkTo(walk, 'south', 'entryway');
+  inPlace(walk);
+});
+
+test('the garage has a salamander and the box marked DOGEN', () => {
+  const walk = createStreetWalk(5);
+  typed(walk, 'leash dogen');
+  walk.type('go garage');
+  // It gets away while the player watches, before they read about it.
+  let seen = 0;
+  while (walk.message() === undefined && seen < 200) {
+    walk.tick();
+    seen += walk.get().things.pounce ? 1 : 0;
+  }
+  assert.ok(seen > 5 && seen < 200);
+  assert.match(settle(walk).join(' '), /salamander/);
+  assert.deepEqual([walk.get().dogen.x, walk.get().dogen.y], [CRACK.x, CRACK.y]);
+  // Dogen won't go until he's done.
+  hold(walk, 'west', () => walk.get().player.x < 3872);
+  hold(walk, 'south', () => walk.get().player.y > 130);
+  assert.match(hold(walk, 'west').join(' '), /crack in the wall/);
+  assert.equal(at(walk).room, 'garage');
+  typed(walk, 'wait, wait');
+  typed(walk, 'tell dogen to sit in the box');
+  assert.ok(walk.get().dogen.inBox && walk.get().dogen.sitting);
+  assert.equal(walk.get().dogen.x, BOX.x);
+  // Out through the bay, by the arrow keys. He gets out and leads.
+  walk.type('go to the entryway');
+  settle(walk);
+  inPlace(walk);
+  assert.ok(!walk.get().dogen.inBox);
+  walk.type('garage');
+  settle(walk);
+  walkTo(walk, 'north', 'parkingSpace');
+  inPlace(walk);
+  walkTo(walk, 'south', 'garage');
+  inPlace(walk);
+});
+
+test('a walk ends indoors, with the door closed and the leash off', () => {
+  const walk = outside(1);
+  typed(walk, 'go home, south, south');
+  assert.equal(at(walk).room, 'entryway');
+  assert.ok(!walk.get().over);
+  assert.match(typed(walk, 'close the door, unleash dogen'), /Dogen runs inside\.\n\n/);
+  assert.ok(walk.get().over);
+  assert.ok(walk.get().dogen.x < 3520, 'he has gone');
+});
+
+test('opening the door before he is leashed can end the walk, or upset him', () => {
+  const ends = new Set<string>();
+  for (const seed of seeds) {
+    const walk = createStreetWalk(seed);
+    typed(walk, 'open door');
+    const { over, dogen, things } = walk.get();
+    ends.add(over ? 'refused' : dogen.upset ? 'upset' : 'nothing');
+    assert.equal(over, dogen.x < 3520);
+    assert.equal(things.frontDoorOpen, !dogen.upset);
+  }
+  assert.ok(ends.has('refused') && ends.has('upset'));
+});
+
+test('everywhere in the game is in the picture', () => {
+  const drawn = new Set<string>();
+  for (let x = 0; x < DRAWING.width; x += 3) {
+    for (let y = 0; y < DRAWING.height; y += 3) {
+      drawn.add(zoneAt({ x, y })?.room ?? '');
+    }
+  }
+  assert.deepEqual(Object.keys(roomContent.rooms).filter(room => !drawn.has(room)), []);
 });
 
 test('wherever the keys lead, the player is drawn where the game has them', () => {
   const ways: Direction[] = ['north', 'south', 'east', 'west'];
-  const lines = ['wait', 'cross', 'go home', 'east', 'west', 'north', 'south', 'look', 'take all', 'pet dogen', 'go to 003'];
+  const lines = ['wait', 'cross', 'go home', 'east', 'west', 'north', 'south', 'look', 'take all', 'pet dogen', 'go to 003', 'south', 'garage', 'open door'];
   for (const seed of seeds) {
     const random = seededRandom(seed);
-    const walk = createStreetWalk(seed);
+    const walk = outside(seed);
     // A third of them start on Lotus Lane, and a third on the trail.
     if (seed % 3 === 2) {
       ['cross', 'wait', 'wait', 'wait', 'west', 'west', 'west', 'west', 'north', 'north', 'north', 'east'].forEach(line => {
@@ -181,7 +285,7 @@ test('wherever the keys lead, the player is drawn where the game has them', () =
         const { room, side } = zoneAt(walk.get().player)!;
         assert.deepEqual({ room, side }, at(walk), `seed ${seed}, after ${i}`);
         const { player, dogen } = walk.get();
-        assert.ok(Math.hypot(player.x - dogen.x, player.y - dogen.y) < 32, 'Dogen is on the leash');
+        assert.ok(!dogen.leash || at(walk).room === 'garage' || Math.hypot(player.x - dogen.x, player.y - dogen.y) < 32, `Dogen is on the leash, seed ${seed}, after ${i}`);
       }
     }
   }
@@ -213,7 +317,7 @@ test('the pictures use only the sixteen colors', () => {
     for (const upset of [true, false]) {
       for (let beat = 0; beat < 4; beat++) {
         const who = { x: 100, y: 120, facing, walking: true };
-        drawCast(on, { player: who, dogen: { ...who, upset, sitting: false }, others: [who], things: { loose: [], coop: { open: true, chickensIn: true }, keyGiven: true } }, beat);
+        drawCast(on, { player: who, dogen: { ...who, upset, sitting: false, leash: true }, others: [who], things: { loose: [], coop: { open: true, chickensIn: true }, keyGiven: true } }, beat);
       }
     }
   }
@@ -221,7 +325,7 @@ test('the pictures use only the sixteen colors', () => {
 });
 
 test('quitting asks first, and then the walk is over', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   walk.type('quit');
   settle(walk);
   assert.ok(!walk.get().over);
@@ -231,7 +335,7 @@ test('quitting asks first, and then the walk is over', () => {
 });
 
 test('the walk ends when the player is fed up, and the ending can be read', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   const read: string[] = [];
   // Standing in the husky's way for as long as it takes.
   for (let i = 0; i < 300 && !walk.get().over; i++) {
@@ -246,6 +350,8 @@ test('Dogen sits down when nothing is happening, and gets up to walk', () => {
   const walk = createStreetWalk(1);
   assert.ok(!walk.get().dogen.sitting);
   settle(walk);
+  assert.ok(walk.get().dogen.sitting);
+  typed(walk, 'leash dogen');
   assert.ok(walk.get().dogen.sitting);
   walk.tick('west');
   assert.ok(!walk.get().dogen.sitting);
@@ -274,7 +380,7 @@ function walkTo(walk: Walk, way: Direction, room: string): string[] {
 }
 
 test('all of Figwood Drive can be walked, a screen at a time', () => {
-  const walk = createStreetWalk(2);
+  const walk = outside(2);
   const screen = () => screenAt(walk.get().player.x);
   assert.equal(screen(), 1);
   hold(walk, 'north');
@@ -290,7 +396,7 @@ test('all of Figwood Drive can be walked, a screen at a time', () => {
 });
 
 test('the trail goes up to the plank, and Dogen refuses to go south', () => {
-  const walk = createStreetWalk(2);
+  const walk = outside(2);
   hold(walk, 'north');
   walkTo(walk, 'west', 'preserveEntrance');
   hold(walk, 'west', () => walk.get().player.x <= 41);
@@ -315,7 +421,7 @@ function typed(walk: Walk, lines: string): string {
 const across = 'cross, east, east, east, east, east, east'; // from home to the stop, past the husky
 
 test('the arrow keys go up Lotus Lane to the cul-de-sac and back, a screen at a time', () => {
-  const walk = createStreetWalk(2);
+  const walk = outside(2);
   const screen = () => screenAt(walk.get().player.x);
   hold(walk, 'north');
   walkTo(walk, 'east', 'stop');
@@ -339,7 +445,7 @@ test('the arrow keys go up Lotus Lane to the cul-de-sac and back, a screen at a 
 });
 
 test('yelling from across the street comes up once', () => {
-  const walk = createStreetWalk(2);
+  const walk = outside(2);
   assert.match(typed(walk, across), /014[^]*yells/);
   // 009 is on the south side and 014 on the north.
   assert.equal(typed(walk, 'east, west'), '');
@@ -349,7 +455,7 @@ test('yelling from across the street comes up once', () => {
 });
 
 test('the trail goes all the way around, and is single track along the ridge', () => {
-  const walk = createStreetWalk(2);
+  const walk = outside(2);
   const screens: number[] = [];
   const go = (way: Direction, room: string) => {
     walkTo(walk, way, room);
@@ -436,9 +542,8 @@ function fourQuests(walk: Walk, seed: number) {
 }
 
 test('all five quests can be done in the picture, and Dogen leads the way out of the fog', () => {
-  const opposite = { north: 'south', south: 'north', east: 'west', west: 'east' } as const;
   for (const seed of [2, 3, 4]) {
-    const walk = createStreetWalk(seed);
+    const walk = outside(seed);
     fourQuests(walk, seed);
     assert.equal(walk.get().fog.level, 0);
     const read: string[] = [];
@@ -483,6 +588,18 @@ test('all five quests can be done in the picture, and Dogen leads the way out of
     // He pulls toward home from here on, but not in a window.
     assert.deepEqual(hold(walk, 'east', () => at(walk).room === 'drivewayMouth'), []);
     assert.match(walk.get().murmur, /^Dogen .*(home|west|tired)/);
+    // Home, past what the neighbors have left on the porch.
+    typed(walk, 'west, south, south');
+    assert.equal(at(walk).room, 'porch');
+    const presents = walk.get().things.loose.filter(({ room }) => room === 'porch').map(({ item }) => item);
+    assert.equal(presents.length, 7);
+    assert.ok(presents.every(item => item in loose), presents.join());
+    typed(walk, 'take all');
+    assert.deepEqual(walk.get().things.loose.filter(({ room }) => room === 'porch').map(({ item }) => item), ['bowl of water']);
+    // Something may have come in by the front door, which was left open.
+    typed(walk, 'south, wait, wait, wait');
+    assert.match(typed(walk, 'close door, unleash dogen'), /sound asleep/);
+    assert.ok(walk.get().over);
   }
 });
 
@@ -497,7 +614,7 @@ test('everything lying around has a picture', () => {
 });
 
 test('Dogen walks ahead of the player, whichever way they go', () => {
-  const walk = createStreetWalk(1);
+  const walk = outside(1);
   hold(walk, 'north');
   for (const [way, axis, sign] of [['east', 'x', 1], ['west', 'x', -1], ['east', 'x', 1], ['south', 'y', 1], ['north', 'y', -1]] as const) {
     for (let i = 0; i < 12; i++) {
