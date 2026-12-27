@@ -14,7 +14,7 @@ const spoken = document.querySelector<HTMLElement>('#spoken')!;
 const version = document.querySelector<HTMLMetaElement>('meta[name=version]')!.content;
 
 const BAR = 11; // the title bar's height
-const screen = surface(PICTURE.width, BAR + PICTURE.height + 21);
+const screen = surface(PICTURE.width, BAR + PICTURE.height + 30);
 canvas.width = screen.width;
 canvas.height = screen.height;
 const paint = canvas.getContext('2d')!;
@@ -115,7 +115,7 @@ function draw(time: number) {
   if (!pages.length && Math.floor(time / 400) % 2 === 0) {
     box(screen, 4 + (typed.length + 1) * LETTER.width, line, 5, 8, 15);
   }
-  write(murmur, 4, line + 10, 7);
+  wrapText(murmur, LINE + 8).forEach((text, i) => write(text, 4, line + 10 + i * LETTER.height, 7));
   if (pages.length) {
     drawWindow(pages[0]);
   }

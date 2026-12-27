@@ -4,21 +4,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { createStreetWalk, BOX, CRACK, DRAWING, screenAt, zoneAt } from '../street-walk.ts';
+import { createStreetWalk, BOX, CRACK, DRAWING, isQuiet, screenAt, SNIFFABLE, zoneAt } from '../street-walk.ts';
 import { canDraw, wrapText } from '../web/pixel-font.ts';
 import { dogenPicture } from '../web/dogen-art.ts';
 import { PALETTE, surface, drawCast, drawStreet, loose, things, toys, toySpots } from '../web/street-art.ts';
 import type { Direction } from '../game.ts';
 import { seededRandom, seeds } from './helpers.ts';
 import cornerContent from '../content/generated/corner.json' with { type: 'json' };
+import dogenContent from '../content/generated/dogen.json' with { type: 'json' };
 import fogContent from '../content/generated/fog.json' with { type: 'json' };
 import roomContent from '../content/generated/rooms.json' with { type: 'json' };
 
 type Walk = ReturnType<typeof createStreetWalk>;
 
-// A walk that has got as far as the foot of the walkway.
-function outside(seed: number): Walk {
-  const walk = createStreetWalk(seed);
+// A walk that has got as far as the foot of the walkway. Dogen stops for nothing
+// on the way unless a test asks for it, so he can't hold up a test of something else.
+function outside(seed: number, stops = false): Walk {
+  const walk = createStreetWalk(seed, undefined, { stops });
   for (const line of ['leash dogen', 'open door', 'north', 'north', 'north']) {
     walk.type(line);
     settle(walk);
@@ -195,7 +197,7 @@ test('the garage has a salamander and the box marked DOGEN', () => {
   let seen = 0;
   while (walk.message() === undefined && seen < 200) {
     walk.tick();
-    seen += walk.get().things.pounce ? 1 : 0;
+    seen += walk.get().things.critter ? 1 : 0;
   }
   assert.ok(seen > 5 && seen < 200);
   assert.match(settle(walk).join(' '), /salamander/);
@@ -203,7 +205,8 @@ test('the garage has a salamander and the box marked DOGEN', () => {
   // Dogen won't go until he's done.
   hold(walk, 'west', () => walk.get().player.x < 3872);
   hold(walk, 'south', () => walk.get().player.y > 130);
-  assert.match(hold(walk, 'west').join(' '), /crack in the wall/);
+  assert.deepEqual(hold(walk, 'west'), []);
+  assert.match(walk.get().murmur, /crack in the wall/);
   assert.equal(at(walk).room, 'garage');
   typed(walk, 'wait, wait');
   typed(walk, 'tell dogen to sit in the box');
@@ -623,5 +626,99 @@ test('Dogen walks ahead of the player, whichever way they go', () => {
     const { player, dogen } = walk.get();
     assert.ok((dogen[axis] - player[axis]) * sign > 1, way);
     settle(walk);
+  }
+});
+
+test('everything Dogen sniffs has a place in the picture', () => {
+  const spots = dogenContent.stops.sniff.spots as Record<string, Record<string, string[]>>;
+  for (const [room, sides] of Object.entries(spots)) {
+    for (const [side, names] of Object.entries(sides)) {
+      const reach = side !== 'any' ? [side] : room === 'stop' || room === 'stopEast' ? ['north', 'south'] : ['any'];
+      for (const at of reach) {
+        assert.deepEqual([...new Set(SNIFFABLE.filter(spot => spot.room === room && spot.side === at).map(({ thing }) => thing))].sort(), [...names].sort(), `${room}, ${at}`);
+      }
+    }
+  }
+});
+
+test('what Dogen is doing while he stops goes on the bottom lines, and fits', () => {
+  const { stops } = dogenContent;
+  const things = Object.values(stops.sniff.spots).flatMap(sides => Object.values(sides).flat());
+  const lines = [stops.ready, stops.sniff.start, stops.sniff.fresh, ...stops.sniff.more, ...stops.stick.more, stops.stick.done, ...stops.snake.more, `${stops.pushing} ${stops.stick.wont}`];
+  for (const line of lines) {
+    for (const thing of things) {
+      const text = line.replace('{a}', thing).replace('{the}', thing.replace(/^an? /, 'the '));
+      assert.ok(isQuiet(text), text);
+      assert.ok(wrapText(text, 52).length <= 2, text);
+    }
+  }
+  assert.ok(!isQuiet(stops.stick.start) && !isQuiet(stops.lizard.start));
+  assert.ok(!isQuiet('Dogen marks the hedge. Somebody yells.'));
+});
+
+test('Dogen stops along the way, in reach of the player, and only waiting gets him going', () => {
+  const seen = new Set<string>();
+  const critters = new Set<string>();
+  for (const seed of seeds.slice(0, 12)) {
+    const random = seededRandom(seed);
+    const walk = outside(seed, true);
+    for (let i = 0; i < 40 && !walk.get().over; i++) {
+      if (random() < 0.4) {
+        walk.type(['north', 'south', 'east', 'west', 'cross'][Math.floor(random() * 5)]);
+      } else {
+        const way = (['north', 'south', 'east', 'west'] as const)[Math.floor(random() * 4)];
+        for (let ticks = 0; ticks < 40 && walk.tick(way); ticks++);
+      }
+      for (let ticks = 0; ticks < 60; ticks++) {
+        walk.tick();
+        critters.add(walk.get().things.critter?.kind ?? '');
+      }
+      settle(walk);
+      let waits = 0;
+      while (walk.get().dogen.doing) {
+        const note = `seed ${seed}, after ${i}`;
+        const { player, dogen, busy } = walk.get();
+        seen.add(dogen.doing!);
+        assert.ok(!busy, note);
+        assert.equal(screenAt(dogen.x), screenAt(player.x), note);
+        assert.ok(Math.hypot(player.x - dogen.x, player.y - dogen.y) < 42, note);
+        inPlace(walk, note);
+        if (!waits) {
+          // However hard the player pulls.
+          const from = at(walk);
+          for (const way of ['east', 'west'] as const) {
+            hold(walk, way);
+            assert.deepEqual(at(walk), from, note);
+            const { player, dogen } = walk.get();
+            assert.ok(Math.hypot(player.x - dogen.x, player.y - dogen.y) < 42, note);
+          }
+        }
+        walk.wait();
+        settle(walk);
+        assert.ok(waits++ < 12, note);
+      }
+    }
+  }
+  assert.deepEqual(['lizard', 'mark', 'sniff', 'snake', 'stick'].filter(kind => !seen.has(kind)), []);
+  assert.ok(critters.has('lizard') && critters.has('snake'));
+});
+
+test('the stick Dogen danced with lies where he dropped it', () => {
+  for (const seed of seeds.slice(0, 5)) {
+    const walk = outside(seed, true);
+    typed(walk, 'cross');
+    let danced = false;
+    for (let i = 0; i < 60 && !(danced && !walk.get().dogen.doing); i++) {
+      danced ||= walk.get().dogen.doing === 'stick';
+      typed(walk, walk.get().dogen.doing || walk.get().dogen.upset ? 'wait' : i % 12 < 6 ? 'west' : 'east');
+    }
+    assert.ok(danced, `seed ${seed}`);
+    const { things: { loose: lying, droppedAt }, player } = walk.get();
+    assert.ok(lying.some(({ item }) => item === 'short stick'));
+    assert.ok(Math.hypot(droppedAt.x - player.x, droppedAt.y - player.y) < 32);
+    if (!walk.get().dogen.upset) {
+      typed(walk, 'take the stick');
+      assert.ok(walk.get().carrying.includes('short stick'));
+    }
   }
 });

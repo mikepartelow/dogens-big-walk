@@ -114,6 +114,10 @@ const endLegs = [
   ['..08.80..', '..00.80..', '.....80..', '.....00..'],
 ];
 
+// One back leg up, against whatever is behind him.
+const markLegs = ['8800......0808.', '0.080.....0808.', '...80.....0808.', '...00.....0000.'];
+const stick = ['.....66', '666666.', '..6....'];
+
 const shut = (head: string[]) => head.map(row => row.replaceAll('E', '8'));
 
 const WIDTH = 19;
@@ -132,11 +136,11 @@ function together(...parts: [part: string[], left: number, top: number][]): stri
   return rows.map(row => row.join(''));
 }
 
-export type DogenPose = { facing: 'north' | 'south' | 'east' | 'west'; walking: boolean; upset: boolean; sitting: boolean };
+export type DogenPose = { facing: 'north' | 'south' | 'east' | 'west'; walking: boolean; upset: boolean; sitting: boolean; doing?: 'sniff' | 'mark' | 'lizard' | 'snake' | 'salamander' | 'stick' };
 
 // How he looks right now, facing east or straight at us or away. `beat` counts
 // up as time goes by.
-export function dogenPicture({ facing, walking, upset, sitting: sits }: DogenPose, beat: number): string[] {
+export function dogenPicture({ facing, walking, upset, sitting: sits, doing }: DogenPose, beat: number): string[] {
   const step = walking ? [1, 0, 2, 0][beat % 4] : 0;
   if (upset) {
     return together([body, 0, 5], [lungeLegs[beat % 2], 0, 13], [barking, 10, beat % 2]);
@@ -144,6 +148,21 @@ export function dogenPicture({ facing, walking, upset, sitting: sits }: DogenPos
   const look = beat % 31 === 0 ? shut(lookingOut) : lookingOut;
   if (sits) {
     return together([sitting, 1, 8], [look, 7, 0]);
+  }
+  if (doing === 'stick') {
+    // Prancing, with his head high and the stick across his mouth.
+    const high = beat % 2;
+    return together([body, 0, 5 - high], [sideLegs[1 + high], 0, 13 - high], [profile, 10, 1 - high], [stick, 12, 6 - high]);
+  }
+  if (doing === 'mark' && !walking) {
+    return together([body, 0, 5], [markLegs, 0, 13], [look, 9, 0]);
+  }
+  if (doing === 'sniff' && !walking) {
+    return together([body, 0, 5], [sideLegs[0], 0, 13], [profile, 10, 7 + (Math.floor(beat / 2) % 2)]);
+  }
+  if (doing === 'lizard' || doing === 'snake') {
+    // Going after it, and then leaning toward where it went.
+    return together([body, 0, 5], [lungeLegs[walking ? beat % 2 : 1], 0, 13], [profile, 10, 2]);
   }
   if (facing === 'north' && walking) {
     return together([endLegs[step], 5, 13], [behind, 5, 3], [plume, 7 + (beat % 2), 7]);

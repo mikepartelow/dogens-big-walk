@@ -207,6 +207,57 @@ export function zoneAt({ x, y }: Spot): Zone | undefined {
   return piece && (piece.sideOf ? { room: piece.room, side: piece.sideOf({ x, y }) } : { room: piece.room });
 }
 
+// What there is for Dogen to sniff (`stops` in dogen.yaml), and where: each thing's
+// foot in the drawing, by the room and the side of the road. One that can be reached
+// from more than one place is here more than once, and he goes to the nearest. The
+// last number is for a thing he only goes to from one side: 1 to face east, -1 west.
+type Sniffable = { room: string; side: string; thing: string; x: number; y: number; faces?: number };
+const sniffAt = (room: string, side: string, ...spots: [string, number, number, number?][]): Sniffable[] =>
+  spots.map(([thing, x, y, faces]) => ({ room, side, thing, x, y, faces }));
+export const SNIFFABLE: Sniffable[] = [
+  ...sniffAt('street', 'south', ['a bush', 384, 144]),
+  ...sniffAt('street', 'north', ['the stone wall', 345, 90], ['the stone wall', 366, 90]),
+  ...sniffAt('drivewayMouth', 'south', ['a rock', 482, 143, 1]),
+  ...sniffAt('drivewayMouth', 'north', ['a bush', 440, 88]),
+  ...sniffAt('figwood003', 'south', ['the library post', 524, 158], ['a bush', 550, 144]),
+  ...sniffAt('figwood003', 'north', ['a bush', 503, 88], ['a rock', 552, 87]),
+  ...sniffAt('figwood005', 'south', ['a bush', 634, 145], ['a rock', 566, 143]),
+  ...sniffAt('figwood005', 'north', ['a bush', 616, 88]),
+  ...sniffAt('figwood007', 'south', ['a rock', 703, 142], ['a bush', 652, 145]),
+  ...sniffAt('figwood007', 'north', ['the hedge', 656, 90], ['the hedge', 700, 90]),
+  ...sniffAt('figwood009', 'south', ['the fence', 760, 138], ['the fence', 790, 138]),
+  ...sniffAt('figwood009', 'north', ['a bush', 744, 88], ['a rock', 786, 87]),
+  ...sniffAt('figwoodWest1', 'south', ['a bush', 262, 144], ['a rock', 298, 142]),
+  ...sniffAt('figwoodWest1', 'north', ['a bush', 304, 88]),
+  ...sniffAt('figwoodWest2', 'south', ['a bush', 184, 144], ['a rock', 220, 142]),
+  ...sniffAt('figwoodWest2', 'north', ['a rock', 192, 87]),
+  ...sniffAt('figwoodWest3', 'south', ['a bush', 102, 144], ['a rock', 138, 142]),
+  ...sniffAt('figwoodWest3', 'north', ['a bush', 142, 88]),
+  ...sniffAt('stop', 'south', ['the stop sign', 823, 139, -1]),
+  ...sniffAt('stop', 'north', ['the stop sign', 823, 91, -1]),
+  ...sniffAt('stopEast', 'south', ['the stop sign', 937, 139, 1]),
+  ...sniffAt('stopEast', 'north', ['the stop sign', 937, 91, 1]),
+  ...sniffAt('cornerYard', 'west', ['the fence', LOTUS.yard + 103, 88, -1], ['the fence', CROSSING + 106, 152, -1]),
+  ...sniffAt('cornerYard', 'east', ['a bush', LOTUS.yard + 217, 97, 1], ['a rock', LOTUS.yard + 216, 80, 1], ['a bush', 938, 162, 1], ['a rock', 936, 150, 1]),
+  ...sniffAt('cornerYardEnd', 'west', ['the fence', LOTUS.yard + 103, 136, -1]),
+  ...sniffAt('cornerYardEnd', 'east', ['a bush', LOTUS.yard + 217, 146, 1]),
+  ...sniffAt('lotusHill1', 'west', ['the fence', LOTUS.hill + 104, 163, -1]),
+  ...sniffAt('lotusHill1', 'east', ['a bush', LOTUS.hill + 217, 143, 1], ['a rock', LOTUS.hill + 216, 163, 1]),
+  ...sniffAt('lotusHill2', 'west', ['a rock', LOTUS.hill + 105, 78, -1]),
+  ...sniffAt('lotusHill2', 'east', ['a bush', LOTUS.hill + 217, 86, 1]),
+  ...sniffAt('lotusHill3', 'west', ['a bush', LOTUS.top + 103, 142, -1]),
+  ...sniffAt('lotusHill3', 'east', ['the gate post', LOTUS.top + 214, 163, 1]),
+  ...sniffAt('culDeSac', 'any', ['the basketball pole', LOTUS.top + 161, 60], ['a bush', LOTUS.top + 244, 103, 1]),
+  ...sniffAt('ridgeSteps', 'any', ['the bottom step', LOTUS.top + 18, 95, 1], ['the bottom step', TRAIL.east + 309, 122, 1], ['a bush', LOTUS.top + 4, 105, -1], ['a bush', TRAIL.east + 280, 92]),
+  ...sniffAt('ridge', 'any', ['a bush', TRAIL.east + 146, 102], ['a rock', TRAIL.east + 214, 101]),
+  ...sniffAt('ridgeClearing', 'any', ['a rock', TRAIL.east + 34, 101], ['a bush', TRAIL.east + 82, 102]),
+  ...sniffAt('ridgeLog', 'any', ['the fallen log', TRAIL.west + 206, 126, 1], ['the fallen log', TRAIL.west + 263, 126, -1]),
+  ...sniffAt('trailBend', 'any', ['a rock', TRAIL.west + 116, 91], ['a rock', TRAIL.west + 84, 151, -1], ['a bush', TRAIL.west + 84, 92], ['a bush', TRAIL.west + 112, 138]),
+  ...sniffAt('uphillTrail', 'any', ['a bush', TRAIL.hill + 196, 90, 1], ['a bush', TRAIL.hill + 126, 146, -1], ['a rock', TRAIL.hill + 128, 88, -1], ['a rock', TRAIL.hill + 194, 142, 1]),
+  ...sniffAt('plank', 'any', ['a rock', 54, 90, 1]),
+  ...sniffAt('preserveEntrance', 'any', ['a bush', 20, 122, -1], ['a rock', 66, 112, 1]),
+];
+
 const laneOf = (side?: string) => side === 'north' ? 102 : 126;
 
 export type Walker = Spot & { facing: Direction; walking: boolean };
@@ -234,7 +285,9 @@ const yellers = [
 // The fog. The player stands in the middle of it, and Dogen is out ahead, the way
 // the next place really is.
 const IN_FOG = { x: 480, y: 118 };
-const POUNCE = 24; // how long the salamander takes to get to the crack
+const POUNCE = 24; // how long a lizard, a snake or the salamander takes to get away
+const LEASH = 38; // as far as the player gets from Dogen while he's busy
+const NEARBY = 28; // and how near they go to him
 const STROLL = 30; // how long it takes to follow him to the next place
 const { loop } = fogContent;
 const exitsOf = (room: string) => Object.entries((roomContent.rooms as Record<string, { exits: Record<string, string> }>)[room].exits);
@@ -244,10 +297,21 @@ const leadsOn = (room: string) => exitsOf(room).find(([, to]) => to === loop[loo
 // the bottom, and not in a window each time.
 const isPull = (text: string) => dogenContent.homeward.pulls.some(line => line.split('{way}').every(part => text.includes(part)));
 
+// What Dogen is doing while he's stopped goes there too, since the picture shows
+// it. Only what surprises them gets a window: how a lunge or the dance begins, and
+// whatever comes of marking the wrong hedge.
+const { stops } = dogenContent;
+const quietly = [
+  stops.ready, stops.sniff.start, stops.sniff.fresh, ...stops.sniff.more, stops.sniff.mark, stops.sniff.again,
+  ...stops.lizard.more, ...stops.snake.more, ...stops.salamander.more, ...stops.stick.more, stops.stick.done,
+  ...[stops.sniff.wont, stops.sniff.wontMark, stops.lizard.wont, stops.snake.wont, stops.salamander.wont, stops.stick.wont].map(wont => `${stops.pushing} ${wont}`),
+].map(line => new RegExp(`^${line.replace(/[.?]/g, '\\$&').replace(/\{(?:a|the)\}/gi, '[^.]+')}$`));
+export const isQuiet = (text: string) => quietly.some(line => line.test(text));
+
 const toward = (from: number, to: number, most: number) => from + Math.max(-most, Math.min(most, to - from));
 
-export function createStreetWalk(seed: number, version?: () => string) {
-  const game = createGame(seededRandom(seed), streetContent.start as Parameters<typeof createGame>[1], { poops: [], cars: false, salamander: true });
+export function createStreetWalk(seed: number, version?: () => string, { stops: withStops = true } = {}) {
+  const game = createGame(seededRandom(seed), streetContent.start as Parameters<typeof createGame>[1], { poops: [], cars: false, stops: withStops, salamander: true });
 
   const zone = (): Zone => {
     const { id, side } = game.getScene();
@@ -266,7 +330,12 @@ export function createStreetWalk(seed: number, version?: () => string) {
   // they've come through it.
   const fog = { level: 0, cover: 0, drift: { x: 0, y: 0 } };
   let changing: 'comes' | 'lifts' | undefined;
-  let pounce = 0; // the same, while Dogen goes for the salamander
+  let pounce = 0; // how much longer until whatever Dogen went for is gone
+  // Where Dogen is while he's stopped, unless he's dancing, and what he's after.
+  type Stopped = { at?: Spot & { facing?: Direction }; critter?: { kind: string; from: Spot; to: Spot } };
+  let stopped: Stopped | undefined;
+  let dance = 0; // how far around the player he has got
+  let droppedAt: Spot = { x: 0, y: 0 }; // where he left the stick
   let stroll = 0; // for how many more ticks they're walking through it
   let ahead: Direction = 'east'; // which way Dogen is in it
   const inFog = () => Boolean(game.getScene().fog);
@@ -276,8 +345,13 @@ export function createStreetWalk(seed: number, version?: () => string) {
   // Dogen has gone off into the house, which is how a walk ends or never begins.
   const indoors = () => ['home', 'refused'].includes(game.getScene().ended ?? '');
   const UPSTAIRS = { x: HOME.entryway - 14, y: 126 };
-  const gettingIn = () => game.getScene().dogen.inBox && dogen.x !== BOX.x;
-  const busy = () => route.length > 0 || stroll > 0 || pounce > 0 || gettingIn() || (indoors() && dogen.x > UPSTAIRS.x) || Boolean(changing) || !others.every(other => other.going || arrived(other));
+  // He's on his way to somewhere of his own.
+  const setsOff = () => {
+    const place = inFog() || dancing() ? undefined : elsewhere();
+    return Boolean(place && (place.x !== dogen.x || place.y !== dogen.y));
+  };
+  const dancing = () => game.getScene().dogen.stop?.kind === 'stick';
+  const busy = () => route.length > 0 || stroll > 0 || pounce > 0 || Boolean(game.getScene().dogen.stop && !stopped) || setsOff() || Boolean(changing) || !others.every(other => other.going || arrived(other));
 
   // Out of the drawing by the nearer end: down the trail, or on along the street.
   const outside = ({ x }: Spot): Spot => x < STREET_END / 2
@@ -340,8 +414,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
 
   // The shortest way there over ground people walk on, a leg at a time: every
   // place they could step to, and then every place from there, until it's found.
-  function wayTo(to: Zone, from?: Zone): typeof route {
-    const goal = restIn(to, from);
+  function wayTo(to: Zone, from?: Zone, goal = restIn(to, from)): typeof route {
     type Stop = Spot & { jump?: boolean; way?: Direction; before?: Stop };
     const stops: Stop[] = [{ x: player.x, y: player.y }];
     const been = new Set<string>();
@@ -389,6 +462,99 @@ export function createStreetWalk(seed: number, version?: () => string) {
       Object.assign(dogen, inFront());
       spotFrom(dogen);
     }
+  }
+
+  // Dogen has stopped or got going again, in the turn that just went by.
+  function stopsOrGoes(before?: string) {
+    const { stop } = game.getScene().dogen;
+    if (!stop) {
+      if (before === 'stick') {
+        droppedAt = { x: dogen.x, y: dogen.y + 1 };
+      }
+      stopped = undefined;
+      pounce = 0;
+    } else if (!before) {
+      stopped = undefined;
+      pounce = ['lizard', 'snake', 'salamander'].includes(stop.kind) ? POUNCE : 0;
+    }
+  }
+
+  // Finds the place for what he has stopped for, once it's clear where the player
+  // is headed, and takes them there with him if it's too far for the leash.
+  function findPlace({ kind, sniffs }: { kind: string; sniffs?: string }) {
+    const here = zone();
+    const base = route.at(-1) ?? player;
+    const far = (one: Spot, other: Spot) => Math.hypot(one.x - other.x, one.y - other.y);
+    const nearest = <S extends Spot>(spots: S[], to: Spot) => spots.reduce<S | undefined>((best, spot) => !best || far(spot, to) < far(best, to) ? spot : best, undefined);
+    const sniffable = (thing: string) => {
+      const all = SNIFFABLE.filter(spot => spot.room === here.room && spot.thing === thing && ['any', here.side].includes(spot.side));
+      const onScreen = all.filter(({ x }) => screenAt(x) === screenAt(base.x));
+      return nearest(onScreen.length ? onScreen : all, base)!;
+    };
+    // Beside something, with his nose to it, on whichever side is in the picture.
+    const upTo = ({ x, y, faces = base.x <= x ? 1 : -1 }: Sniffable) => {
+      const shows = screenAt(x - faces * 22) === screenAt(x);
+      const way = shows ? faces : -faces;
+      return { x: x - way * 13, y: y + 1, facing: way > 0 ? 'east' : 'west' } as const;
+    };
+    let goal: Spot | undefined = base;
+    if (kind === 'stick') {
+      // With room to dance all the way around.
+      const left = screenAt(base.x) * PICTURE.width;
+      const inside = { x: Math.max(left + 30, Math.min(left + PICTURE.width - 30, base.x)), y: base.y };
+      goal = sameZone(zoneAt(inside), here) ? inside : base;
+      stopped = {};
+    } else {
+      if (kind === 'sniff') {
+        stopped = { at: upTo(sniffable(sniffs!)) };
+      } else if (kind === 'salamander') {
+        stopped = { at: CRACK, critter: { kind, from: { x: CRACK.x + 34, y: CRACK.y + 8 }, to: { x: CRACK.x, y: CRACK.y - 6 } } };
+      } else if (kind === 'lizard' && here.room === 'street') {
+        // The one in the sun, on top of the wall.
+        const at = upTo(sniffable('the stone wall'));
+        const run = at.facing === 'east' ? 1 : -1;
+        stopped = { at, critter: { kind, from: { x: at.x + run * 12, y: 77 }, to: { x: at.x + run * 44, y: 77 } } };
+      } else {
+        stopped = lungesAhead(kind, base, here);
+      }
+      // Near enough, and not standing in front of him.
+      const at = stopped.at!;
+      const inView = ({ x, y }: Spot) => far({ x, y }, at) <= NEARBY && (Math.abs(x - at.x) >= 17 || y <= at.y - 12);
+      const spots: Spot[] = [];
+      for (let x = at.x - NEARBY; x <= at.x + NEARBY; x++) {
+        for (let y = at.y - NEARBY; y <= at.y + NEARBY; y++) {
+          if (inView({ x, y }) && sameZone(zoneAt({ x, y }), here)) {
+            spots.push({ x, y });
+          }
+        }
+      }
+      // Behind him is best, out of the way of what he's looking at.
+      const behind = spots.filter(({ x }) => at.facing === 'west' ? x >= at.x : x <= at.x);
+      goal = inView(base) ? base : nearest(behind.length ? behind : spots, base);
+    }
+    if (goal && goal !== base) {
+      route = wayTo(here, zoneAt(player), goal);
+    }
+  }
+
+  // Something darts out in front of the player and off the nearer edge of the road,
+  // and Dogen goes after it as far as he can.
+  function lungesAhead(kind: string, base: Spot, here: Zone): Stopped {
+    const ways = [...(route.length ? [] : [player.facing]), 'west', 'east', 'north', 'south'] as Direction[];
+    const ahead = ways.map(way => ({ way, x: base.x + steps[way].x * 24, y: base.y + steps[way].y * 14 }))
+      .find(spot => sameZone(zoneAt(spot), here) && screenAt(spot.x - 12) === screenAt(spot.x + 12)) ?? { way: ways[0], ...base };
+    const toEdge = (way: Direction) => {
+      let far = 0;
+      while (far < 60 && zoneAt({ x: ahead.x + steps[way].x * far, y: ahead.y + steps[way].y * far })) {
+        far += 2;
+      }
+      return far;
+    };
+    const off = (['north', 'south', 'west', 'east'] as const).reduce((best, way) => toEdge(way) < toEdge(best) ? way : best);
+    const facing = steps[off].x ? off : steps[ahead.way].x ? ahead.way : base.x < ahead.x ? 'east' : 'west';
+    const front = facing === 'east' ? 14 : -14;
+    const from = { x: ahead.x + front, y: ahead.y - steps[off].y * 6 };
+    return { at: { x: ahead.x, y: ahead.y, facing }, critter: { kind, from, to: { x: from.x + steps[off].x * 40, y: from.y + steps[off].y * 34 } } };
   }
 
   // Sets off whatever the fog did in the last turn: coming in, lifting, or
@@ -456,14 +622,11 @@ export function createStreetWalk(seed: number, version?: () => string) {
   }
 
   function tell(texts: string[]) {
-    const said = texts.map(text => text.trim()).filter(Boolean);
-    const plain = said.filter(text => !isPull(text));
-    murmur = said.find(isPull) ?? murmur;
-    if (plain.length === 1 && plain[0] === WAITED) {
-      murmur = WAITED;
-    } else {
-      messages.push(...plain.map(text => text.startsWith(`${WAITED} `) ? text.slice(WAITED.length + 1) : text));
-    }
+    const said = texts.map(text => text.trim()).filter(Boolean)
+      .map(text => text.startsWith(`${WAITED} `) ? text.slice(WAITED.length + 1) : text);
+    const aside = (text: string) => isPull(text) || isQuiet(text) || (said.length === 1 && text === WAITED);
+    murmur = said.find(aside) ?? murmur;
+    messages.push(...said.filter(text => !aside(text)));
   }
 
   // Does something in the game, and shows what came of it. The picture already
@@ -483,9 +646,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
       tell((result.notes ?? []).slice(crossed ? 1 : 0).filter(worthReading));
     }
     throughFog(before, wasInFog);
-    if (!stop && game.getScene().dogen.stop) {
-      pounce = POUNCE;
-    }
+    stopsOrGoes(stop?.kind);
     placeOthers();
   }
 
@@ -511,9 +672,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
     }
     over = turn.over || turn.quit;
     throughFog(before, wasInFog);
-    if (!stop && game.getScene().dogen.stop) {
-      pounce = POUNCE;
-    }
+    stopsOrGoes(stop?.kind);
     placeOthers();
     catchUp();
   }
@@ -539,6 +698,13 @@ export function createStreetWalk(seed: number, version?: () => string) {
       return false;
     }
     const from = zone();
+    const { at } = stopped ?? {};
+    const apart = (spot: Spot) => at ? Math.hypot(spot.x - at.x, spot.y - at.y) : 0;
+    if (sameZone(from, to) && apart(next) > LEASH && apart(next) > apart(player)) {
+      // As far as the leash goes, until he's done.
+      murmur = `${stops.pushing} ${game.getScene().dogen.stop!.wont}`;
+      return false;
+    }
     if (!sameZone(from, to)) {
       // The door between the entryway and the garage goes by name.
       const named = exitsOf(from.room).find(([exit, room]) => room === to.room && !(exit in steps))?.[0] as 'garage' | undefined;
@@ -579,12 +745,23 @@ export function createStreetWalk(seed: number, version?: () => string) {
   // Where Dogen is when he isn't out in front of the player: gone off into the
   // house, in his box, at the crack in the garage wall, or wherever he was when
   // the leash came off.
-  function elsewhere(): Spot | undefined {
+  function elsewhere(): Spot & { facing?: Direction } | undefined {
     const { stop, inBox, calming: upset } = game.getScene().dogen;
     if (indoors()) {
       return UPSTAIRS;
     }
-    return stop ? CRACK : inBox ? { x: BOX.x, y: BOX.y - 9 } : onLeash() ? undefined
+    if (stop?.kind === 'stick') {
+      // Never past the edge of the screen.
+      const left = screenAt(player.x) * PICTURE.width;
+      const x = player.x + Math.round(22 * Math.cos(dance / 9));
+      return { x: Math.max(left + 10, Math.min(left + PICTURE.width - 10, x)), y: player.y + 1 + Math.round(8 * Math.sin(dance / 9)), facing: Math.sin(dance / 9) > 0 ? 'west' : 'east' };
+    }
+    if (stop && stopped) {
+      const { at } = stopped;
+      // He turns around to mark.
+      return stop.marks ? { ...at!, facing: at!.facing === 'east' ? 'west' : 'east' } : at;
+    }
+    return inBox ? { x: BOX.x, y: BOX.y - 9 } : onLeash() ? undefined
       : upset && zone().room === 'entryway' ? { x: HOME.entryway + 146, y: 108 } : dogen;
   }
 
@@ -615,9 +792,22 @@ export function createStreetWalk(seed: number, version?: () => string) {
     } else if (player.walking && !place) {
       dogen.facing = player.facing;
     }
+    if (place?.facing && (dancing() || (x === to.x && y === to.y))) {
+      dogen.facing = place.facing;
+    }
     dogen.walking = x !== dogen.x || y !== dogen.y;
     still = dogen.walking || upset || (player.walking && !place) ? 0 : still + 1;
     Object.assign(dogen, { x, y });
+  }
+
+  // Whatever he went for, on its way out of sight. It stays still for a moment first.
+  function critter() {
+    if (!pounce || !stopped?.critter) {
+      return undefined;
+    }
+    const { kind, from, to } = stopped.critter;
+    const left = Math.min(1, pounce / POUNCE * 1.5);
+    return { kind, x: Math.round(to.x + (from.x - to.x) * left), y: Math.round(to.y + (from.y - to.y) * left), facing: to.x < from.x ? 'west' as const : 'east' as const };
   }
 
   // One tick of the clock, with the way the player is holding down, if any.
@@ -627,7 +817,16 @@ export function createStreetWalk(seed: number, version?: () => string) {
   function tick(way?: Direction): boolean {
     let going = true;
     player.walking = false;
-    pounce = Math.max(0, pounce - 1);
+    const { stop } = game.getScene().dogen;
+    if (stop && !stopped) {
+      findPlace(stop);
+      // They have to press the key again to pull him away.
+      going = false;
+    }
+    if (stopped?.at && screenAt(stopped.at.x) === screenAt(player.x)) {
+      pounce = Math.max(0, pounce - 1);
+    }
+    dance = dancing() ? dance + 1 : 0;
     if (changing) {
       rollFog();
       return true;
@@ -657,7 +856,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
       if (x === to.x && y === to.y) {
         route.shift();
       }
-    } else if (way && !over && !messages.length) {
+    } else if (way && going && !over && !messages.length) {
       if (calming()) {
         // Whatever they try goes to calming him.
         if (!busy()) {
@@ -695,7 +894,7 @@ export function createStreetWalk(seed: number, version?: () => string) {
     dismiss: () => { messages.shift(); },
     get: () => {
       const { name, dogen: { mood, stop, inBox }, carrying, leashLocation, frontDoorOpen } = game.getScene();
-      return { player, dogen: { ...dogen, upset: calming(), sitting: inBox || still > SITS_AFTER, leash: onLeash(), inBox }, others, place: name, mood, busy: busy(), murmur, over, zone: zone(), carrying, things: { ...game.getThings(), leashOnHook: leashLocation === 'hook', frontDoorOpen, pounce: stop ? pounce / POUNCE : undefined },
+      return { player, dogen: { ...dogen, upset: calming(), sitting: inBox || (still > SITS_AFTER && (!stop || stop.kind === 'salamander')), doing: stop && (stop.marks ? 'mark' as const : stop.kind), leash: onLeash(), inBox }, others, place: name, mood, busy: busy(), murmur, over, zone: zone(), carrying, things: { ...game.getThings(), leashOnHook: leashLocation === 'hook', frontDoorOpen, droppedAt, critter: critter() },
         fog: { ...fog, byTheCan: inFog() && !stroll && zone().room === 'plank' } };
     },
   };

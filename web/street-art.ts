@@ -3,8 +3,8 @@
 // once by code, and whoever is walking around comes from the little pictures
 // below, one letter or digit a pixel. All of it was made for this game.
 import type { Direction } from './game.ts';
-import { BOX, CRACK, HOME, LOTUS, PICTURE, RIDGE, TRAIL } from '../street-walk.ts';
-import { dogenPicture } from './dogen-art.ts';
+import { BOX, CRACK, HOME, LOTUS, PICTURE, RIDGE, SNIFFABLE, TRAIL } from '../street-walk.ts';
+import { dogenPicture, type DogenPose } from './dogen-art.ts';
 import { drawText } from './pixel-font.ts';
 
 // The EGA palette, in its usual order, so a pixel's hex digit is its color.
@@ -799,6 +799,11 @@ function drawRidge(on: Surface, left: number) {
   for (const [x, wide] of [[94, 8], [122, 10], [146, 8], [172, 9], [290, 9], [312, 8], [434, 8], [452, 10], [528, 10], [550, 8], [582, 9], [612, 10]]) {
     bush(on, left + x, 143 + speck(x, 3) % 4, wide);
   }
+  // The bottom step, where the ridge comes to an end. The others are around the corner.
+  box(on, left + 630, 90, 10, 36, BROWN);
+  box(on, left + 630, 90, 10, 1, YELLOW);
+  box(on, left + 630, 126, 10, 3, BLACK);
+
   // The log, worn smooth on top.
   const log = left + 206;
   box(on, log, 126, 56, 10, BROWN);
@@ -1030,14 +1035,14 @@ function drawPorch(on: Surface, left: number) {
   box(on, left, 118, 320, 1, BLACK);
   for (const [from, to] of [[4, 138], [182, 316]]) {
     for (let x = left + from + 4; x < left + to; x += 9) {
-      box(on, x, 99, 2, 20, WHITE);
-      box(on, x + 2, 99, 1, 20, GRAY);
+      box(on, x, 103, 2, 16, WHITE);
+      box(on, x + 2, 103, 1, 16, GRAY);
     }
-    box(on, left + from, 96, to - from, 4, WHITE);
-    box(on, left + from, 100, to - from, 1, DARK);
+    box(on, left + from, 100, to - from, 3, WHITE);
+    box(on, left + from, 103, to - from, 1, DARK);
     for (const x of [from, to - 5]) {
-      box(on, left + x, 92, 5, 29, WHITE);
-      box(on, left + x + 4, 92, 1, 29, GRAY);
+      box(on, left + x, 97, 5, 24, WHITE);
+      box(on, left + x + 4, 97, 1, 24, GRAY);
     }
   }
   for (let i = 0; i < 3; i++) {
@@ -1071,7 +1076,18 @@ export function drawStreet(on: Surface) {
   drawEntryway(on, HOME.entryway);
   drawPorch(on, HOME.porch);
   drawGarage(on, HOME.garage);
+  // Dogen's bushes and rocks. The other things he sniffs are drawn already.
+  for (const { thing, x, y } of SNIFFABLE) {
+    if (thing === 'a rock') {
+      stamp(on, rock, x, y);
+    } else if (thing === 'a bush') {
+      bush(on, x, y, 7);
+      box(on, x - 5, y, 11, 1, BLACK);
+    }
+  }
 }
+
+const rock = ['...7777....', '.77FF7778..', '77F7777788.', '77777778880', '87777788880', '.888888800.'];
 
 const garbageCan = [
   '...0000...',
@@ -1097,7 +1113,9 @@ const stopSign = [
 type Thing = { x: number; foot: number; picture: string[] };
 export const things: Record<string, Thing> = {
   westStopSign: { x: 823, foot: 145, picture: stopSign },
+  northwestStopSign: { x: 823, foot: 90, picture: stopSign },
   eastStopSign: { x: 937, foot: 90, picture: stopSign },
+  southeastStopSign: { x: 937, foot: 145, picture: stopSign },
   ferrari: { x: 604, foot: 170, picture: [
     '..........88888888888888..........',
     '........88EEEEEEEEEEEEEE88........',
@@ -1200,7 +1218,7 @@ export const loose: Record<string, Thing> = {
   'slice of cake': { x: HOME.porch + 118, foot: 156, picture: ['...FBBF...', '.FB....BF.', 'F..EEEF..F', 'B..EEEE..B', 'B..FFFF..B', 'B..EEEE..B', 'FFFFFFFFFF'] },
   'bowl of water': { x: HOME.porch + 226, foot: 158, picture: ['.1BBBBBB1.', '9111111119', '9FFFFFFFF9', '.99999999.'] },
   mug: { x: HOME.porch + 184, foot: 160, picture: ['FFFFFF..', 'F8FFFFFF', 'FFF8FF.F', 'F8FFFFFF', 'FFFFFF..'] },
-  earplugs: { x: HOME.porch + 90, foot: 96, picture: ['................AAA...AAA', '................AAA...AAA', '.C..C...........AAA...AAA', '.C..C...........AAA...AAA'] },
+  earplugs: { x: HOME.porch + 90, foot: 100, picture: ['................AAA...AAA', '................AAA...AAA', '.C..C...........AAA...AAA', '.C..C...........AAA...AAA'] },
   egg: { x: LOTUS.coop + 216, foot: 112, picture: ['.FF.', 'FFFF', 'FFF7', '.77.'] },
 };
 
@@ -1211,7 +1229,7 @@ export const toySpots: Record<string, { x: number; foot: number }> = {
   trailBend: { x: TRAIL.west + 88, foot: 141 },
   ridgeLog: { x: TRAIL.west + 186, foot: 130 },
   ridgeClearing: { x: TRAIL.east + 46, foot: 130 },
-  ridgeSteps: { x: LOTUS.top + 10, foot: 108 },
+  ridgeSteps: { x: LOTUS.top + 32, foot: 105 },
 };
 
 // It's different on each walk.
@@ -1420,12 +1438,13 @@ function drawCoop(on: Surface, x: number, foot: number, { open, chickensIn }: Ca
 type Standing = { x: number; y: number; facing: Direction; walking: boolean };
 export type Cast = {
   player: Standing;
-  dogen: Standing & { upset: boolean; sitting: boolean; leash: boolean; inBox?: boolean };
+  dogen: Standing & { upset: boolean; sitting: boolean; leash: boolean; inBox?: boolean; doing?: DogenPose['doing'] };
   others: Standing[];
   // What's lying around, and how it is with the chickens and Bill.
   things: { loose: { item: string; name: string; room: string }[]; coop: { open: boolean; chickensIn: boolean }; keyGiven: boolean;
-    // At home. `pounce` counts down from 1 as the salamander gets away.
-    leashOnHook?: boolean; frontDoorOpen?: boolean; pounce?: number };
+    leashOnHook?: boolean; frontDoorOpen?: boolean;
+    // Where Dogen left his stick, and whatever is getting away from him.
+    droppedAt?: { x: number; y: number }; critter?: { kind: string; x: number; y: number; facing: Direction } };
 };
 
 // The fog, over one screen of the drawing. `thick` is out of 16, and it goes by the
@@ -1482,11 +1501,17 @@ function theTwoOfThem(player: Cast['player'], dogen: Cast['dogen'], beat: number
   return layers;
 }
 
-const salamander = ['.4..4.......', '4E444.......', '444444444...', '.4..4...444.', '..........44'];
+// What gets away from him, facing west.
+const critters: Record<string, string[]> = {
+  salamander: ['.4..4.......', '4E444.......', '444444444...', '.4..4...444.', '..........44'],
+  lizard: ['.6..6......', '6066666....', '66E6E66666.', '.6..6....66'],
+  snake: ['.22....22....', '2022..2EE2..2', 'E..2222..2222'],
+};
+const droppedStick = ['......66', '666666..', '..6.....'];
 
 // What moves at home: the leash on its hook, the front door from both sides, the
-// two halves of Dogen's box, and the salamander.
-function atHome({ leashOnHook, frontDoorOpen, pounce }: Omit<Cast['things'], 'loose' | 'coop' | 'keyGiven'>, inBox: boolean): Layer[] {
+// two halves of Dogen's box.
+function atHome({ leashOnHook, frontDoorOpen }: Pick<Cast['things'], 'leashOnHook' | 'frontDoorOpen'>, inBox: boolean): Layer[] {
   const layers: Layer[] = [];
   const inside = HOME.entryway + 146;
   layers.push({ foot: 1, draw: on => {
@@ -1542,23 +1567,31 @@ function atHome({ leashOnHook, frontDoorOpen, pounce }: Omit<Cast['things'], 'lo
     box(on, x - half, y, half * 2, 1, BLACK);
     drawText('DOGEN', x - 14, y - 10, (dx, dy) => dot(on, dx, dy, BLACK));
   } });
-  if (pounce) {
-    // It sits there for a moment, and then it's off.
-    const left = Math.min(1, pounce * 1.5);
-    layers.push({ foot: CRACK.y - 8 + 14 * left, draw: on => stamp(on, salamander, Math.round(CRACK.x + 34 * left), Math.round(CRACK.y - 6 + 14 * left)) });
-  }
   return layers;
 }
 
 // Draws everyone, and the things they can walk behind, from the far side of the
 // street to the near one. `beat` counts up as time goes by.
-export function drawCast(on: Surface, { player, dogen, others, things: { loose: lying, coop, keyGiven, ...home } }: Cast, beat: number) {
+export function drawCast(on: Surface, { player, dogen, others, things: { loose: lying, coop, keyGiven, droppedAt, critter, ...home } }: Cast, beat: number) {
   const layers: Layer[] = [
     ...Object.values(things),
     ...lying.flatMap(({ item, name, room }) => item === 'dog toy'
-      ? { ...toySpots[room], picture: toys[name.split(' ').at(-1)!] } : loose[item] ?? []),
+      ? { ...toySpots[room], picture: toys[name.split(' ').at(-1)!] }
+      : item === 'short stick' ? { x: droppedAt!.x, foot: droppedAt!.y, picture: droppedStick } : loose[item] ?? []),
   ].map(({ x, foot, picture }) => ({ foot, draw: () => stamp(on, picture, x, foot) }));
 
+  if (lying.some(({ item }) => item === 'rubber squeaky ball')) {
+    // The empty parking space can be seen from the garage and the porch.
+    const { picture } = loose['rubber squeaky ball'];
+    layers.push({ foot: 1, draw: () => {
+      stamp(on, picture, HOME.garage + 190, 97);
+      stamp(on, picture, HOME.porch + 264, 97);
+    } });
+  }
+  if (critter) {
+    const { kind, x, y, facing } = critter;
+    layers.push({ foot: y, draw: () => stamp(on, critters[kind], x, y, facing === 'east') });
+  }
   layers.push(...atHome(home, Boolean(dogen.inBox)));
   layers.push({ foot: 105, draw: () => drawCoop(on, LOTUS.coop + 252, 105, coop) });
   if (!coop.chickensIn) {

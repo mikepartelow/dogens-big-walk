@@ -926,10 +926,10 @@ type DogenSource = Pick<typeof dogenContent, 'visitor' | 'moods' | 'distract' | 
 // in the description, and `wont` answers whatever the player tries instead
 // of waiting. `then` runs when the beat comes up, for what comes of it.
 // `things` can be examined while he's stopped.
-type Beat = { line: string; doing: string; wont: string; then?: () => string[] };
+type Beat = { line: string; doing: string; wont: string; marks?: boolean; then?: () => string[] };
 // `after` runs once he's done, unless something cut the stop short.
 type StopKind = 'sniff' | 'lizard' | 'snake' | 'salamander' | 'stick';
-type Stop = { kind: StopKind; beats: Beat[]; done: string; things: Examinable[]; waved?: boolean };
+type Stop = { kind: StopKind; beats: Beat[]; done: string; things: Examinable[]; sniffs?: string; waved?: boolean };
 
 // Exported so the tests can check that a broken edit is caught.
 export function loadDogen(source: DogenSource = dogenContent): void {
@@ -1344,8 +1344,8 @@ function message(text: string): ActionResult & { kind: 'message' } {
 // never gets fed up, so a test of anything else can wander for as long as it
 // likes. With `scaryCorner` off Dogen isn't scared of the dogs on the corner, so
 // a test can go south from the stop without finding their toy. With `cars` off
-// nobody has parked on the street, which is how the street picture has it. It
-// also has the salamander in the garage without any of Dogen's other stops.
+// nobody has parked on the street, which is how the street picture has it.
+// `salamander` puts the one in the garage there without any of Dogen's other stops.
 export function createGame(random = Math.random, npcStarts?: readonly NpcStart[],
   { stops: withStops = !npcStarts, poops: poopsAt, playerMood = true, scaryCorner = true, looseDog: withLooseDog = !npcStarts, cars = true, salamander: withSalamander = withStops }: { stops?: boolean; poops?: readonly number[]; playerMood?: boolean; scaryCorner?: boolean; looseDog?: boolean; cars?: boolean; salamander?: boolean } = {}) {
   let location: RoomId = 'entryway';
@@ -2061,8 +2061,8 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
   }
 
   // Stops Dogen where he is, and returns what the player reads about it.
-  function stopDogen(kind: StopKind, beats: Beat[], done: string, things: Examinable[] = []): string {
-    dogen.stop = { kind, beats, done, things };
+  function stopDogen(kind: StopKind, beats: Beat[], done: string, things: Examinable[] = [], sniffs?: string): string {
+    dogen.stop = { kind, beats, done, things, sniffs };
     rested = 0;
     return beats[0].line;
   }
@@ -2302,12 +2302,12 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
     const more = moreLines(sniff.more, between([sniff.least, sniff.most]) - 1 + Number(fresh));
     const beats: Beat[] = [fresh ? sniff.fresh : sniff.start, ...more].map(line => ({ line: fill(line), doing, wont }));
     if (marks) {
-      beats.push({ line: fill(sniff.mark), doing: fill(sniff.doingMark), wont: wontMark, then: marked });
+      beats.push({ line: fill(sniff.mark), doing: fill(sniff.doingMark), wont: wontMark, marks: true, then: marked });
       if (random() < sniff.sniffsAgain) {
         beats.push({ line: fill(sniff.again), doing: fill(sniff.doingAgain), wont });
       }
     }
-    return stopDogen('sniff', beats, ready);
+    return stopDogen('sniff', beats, ready, [], thing);
   }
 
   // What comes of him marking something here.
@@ -2692,8 +2692,10 @@ export function createGame(random = Math.random, npcStarts?: readonly NpcStart[]
       heading,
       // Dogen, for the interfaces: whether he's on the leash, how many turns
       // it will still take to calm him, and what the title bar shows.
-      // `stop` is what he's stopped to do, if anything.
-      dogen: { ...dogen, stop: dogen.stop && { kind: dogen.stop.kind, doing: dogen.stop.beats[0].doing } },
+      // `stop` is what he's stopped to do, if anything. `sniffs` is the thing he
+      // sniffs, as dogen.yaml has it, `marks` is while he marks it, and `wont` is what
+      // the player reads on trying to go.
+      dogen: { ...dogen, stop: dogen.stop && { kind: dogen.stop.kind, doing: dogen.stop.beats[0].doing, wont: dogen.stop.beats[0].wont, sniffs: dogen.stop.sniffs, marks: Boolean(dogen.stop.beats[0].marks) } },
       player: { ...player },
       // What the player reads about him here. Out on a walk it goes without
       // saying that he's along, unless the leash is hanging on something.
